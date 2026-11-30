@@ -1,14 +1,21 @@
 import numpy as np
+
 #Constantes del modelo
+
 GAMMA = 1.4
 R = 287.0
 Mach_Cr = 1.2
+
 #Datos atmósfera estándar
+
 h_atm = np.array([0, 2000, 4000, 6000, 8000, 10000, 12000, 14000])
 T_atm = np.array([288.15, 275.15, 262.15, 249.15, 236.15, 223.15, 216.65, 216.65])
+
 #t es un entero o un vector, la función devuelve un entero o un vector de la misma forma que t. 
+
 def V_vuelo(t: float | np.ndarray) -> float | np.ndarray:     #define la función V_vuelo que calcula la velocidad de vuelo en función del tiempo t.
     return 800 * np.sin(np.pi * t / 60) * np.exp(-0.02 * t)   #valor de la velocidad de vuelo.
+
 def Temp(t: float | np.ndarray) -> float | np.ndarray:        #Define la función Temp que calcula la temperatura en función del tiempo t.
     return np.interp(300 * t, h_atm, T_atm)                   #Interpola la temperatura en función de la altitud (300 * t) utilizando los arrays h_atm y T_atm. Devuelve la temperatura correspondiente a la altitud calculada.
 
