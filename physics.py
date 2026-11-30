@@ -49,11 +49,18 @@ v_vuelo = 800 * np.sin(np.pi * t_vuelo / 60) * np.exp(-0.02 * t_vuelo)
 # ============================================================
 
 def Balance(A, b)
+""" Resuelve el sistema A*x = b mediante NumPy"""
     x = np.linalg.solve(A, b)
     return x
 
-def Apartado1()
-
+def apartado1()
+    """ 
+    Determina la fuerza en cada uno de los apoyos del cohete antes del despegue,
+    resolviendo el sistema lineal:
+       matriz_estática*x = vector_cargas
+    """
+    reacciones = Balance(matriz_estatica,vector_cargas)
+    r1, r2, r3 = reacciones
 # ============================================================
 # APARTADO 2: ...
 # ============================================================
