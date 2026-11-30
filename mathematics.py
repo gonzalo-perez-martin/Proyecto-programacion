@@ -201,14 +201,44 @@ t_c_newton = newton(f_objetivo, x0=12.0, tol=1e-10, maxiter=100)
 t_c_bisect = bisect(f_objetivo, a=0.0, b=23.5, xtol=1e-10, maxiter=100)
 
 # ============================================================
-# APARTADO 5: ...
+# APARTADO 5: Derivacion Numérica
 # ============================================================
 
 # --- 5.1 Implementación propia ---
 
+def my_D_avanzada(y, dx):
+   
+    """Derivada en el PRIMER punto. Diferencia avanzada de 3 puntos, O(dx²) --- ERROR CUADRATICO."""
+    return (-3 * y[0] + 4 * y[1] - y[2]) / (2 * dx)
+
+def my_D_centrada(y, dx):
+    
+    """Derivada en el PUNTO INTERIOR. Diferencia centrada de 3 puntos, O(dx²) --- ERROR CUADRATICO."""
+    return list(map(lambda i: (y[i+1] - y[i-1]) / (2 * dx), range(1, len(y)-1)))
+
+def my_D_retrasada(y, dx):
+    
+    """Derivada en el ÚLTIMO punto. Diferencia retrasada de 3 puntos, O(dx²) --- ERROR CUADRATICO."""
+    return (y[-3] - 4 * y[-2] + 3 * y[-1]) / (2 * dx)
+
+def my_derivada(x, y):
+    
+    if len(x) != len(y) or len(y) < 3:
+        raise ValueError("x e y deben tener la misma longitud y al menos 3 puntos")
+    dx = x[1] - x[0]
+    if abs(dx) < 1e-10:
+        raise ValueError("El paso no puede ser 0, se usa para dividir en la derivada")
+    return [my_D_avanzada(y, dx)] + my_D_centrada(y, dx) + [my_D_retrasada(y, dx)]
 
 # --- 5.2 Implementación con NumPy ---
 
+import numpy as np  
+
+def np_derivada(x, y):
+   
+    """Derivada de y respecto a x con NumPy.
+    Centrada de 2º orden en el interior y de 3 puntos en los bordes."""
+    return np.gradient(y, x, edge_order=2) #EDGE_ORDER=2 3 PUNTOS CON ERROR CUADRATICO, EDGE_ORDER=1 2 PUNTOS CON ERROR LINEAL
 
 
 # ============================================================
