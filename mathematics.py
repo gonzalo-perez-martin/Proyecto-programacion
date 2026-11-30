@@ -29,6 +29,7 @@ Contenido:
 # ============================================================
 
 # --- 1.1 Implementación propia ---
+import numpy as np
 
 def my_gauss(A: np.ndarray, b: np.ndarray):
    
@@ -58,6 +59,7 @@ def my_gauss(A: np.ndarray, b: np.ndarray):
 
     U, y = forward(A, b, 0)
     return backward(U, y, np.zeros(n), n - 1)
+  
 def my_jacobi(A: np.array, b: np.array, tolerancia=1e-10, max_iter=100):
     n = len(b)
     D = np.diag(A)
@@ -71,26 +73,28 @@ def my_jacobi(A: np.array, b: np.array, tolerancia=1e-10, max_iter=100):
 
     return iterar(np.zeros(n), np.ones(n), 0)
 
+def my_gauss_seidel(A: np.ndarray, b: np.ndarray, tol=1e-10, max_iter=100):
 
-def my_Gauss_Seidel(A, b):
+    n = len(b)
 
-    N = len(b)                                                       # N es el número de incognitas
-    x1, x2, b1 = zeros(N), zeros(N), zeros(N)                        # x1 aproximación anterior, x2 aproximación nueva y b1 almacena los términos independientes modificados
-    Error, tolerance = 1, 1e-10                                      # Error es el error inicial para entrar en bucle y tolerance el error maximo permitido
-    k, max_iter = 0, 100                                             # K iteraciones iniciales con un máximo de 100
-    #Iteracion
-    while Error > tolerance  and  k < max_iter:                      # Mientras que el error sea mayor que la tolerancia y k no haya alcanzado el máximo seguimos calculando
+    L = np.tril(A)
+    U = np.triu(A, k=1)
 
-        x1[:] = x2[:]                                                # Calculamos los valores actuales de x1 y x2
-        for i in range(N):                                            
-            b1[i] = b[i] - dot( A[i, i+1:], x1[i+1:] )               # Calculamos los términos independientes restando las incógnitas a la derecha de la diagonal
+    def sustituir(c, xn, i):
+        if i >= n:
+            return xn
+       
+        xn[i] = (c[i] - np.dot(L[i, :i], xn[:i])) / L[i, i]
+        return sustituir(c, xn, i + 1)
 
-        for i in range(N):                                           # Selecciona los elementos a la izquierda de la diagonal A[i,:i], se selecciona las soluciones que hemos calculado x2[:i] y se multiplican ambos vectores
-            x2[i]  = ( b1[i] - dot( A[i, :i], x2[:i] ) )/ A[i, i]    # Una vez multiplicados se dividen por la diagonal  
-         
-        Error = norm(x2-x1)                                          # Calculamos la diferencia entre las aproximaciones
-        k += 1                                                       # Sumamos una iteración
-      return x2
+    def iterar(x, xn, k):
+        if np.linalg.norm(xn - x) <= tol or k >= max_iter:
+            return xn
+        c = b - np.dot(U, xn)
+        x_sig = sustituir(c, np.zeros(n), 0)
+        return iterar(xn, x_sig, k + 1)
+
+    return iterar(np.zeros(n), np.ones(n), 0)
 
 # --- 1.2 Implementación con NumPy ---
 
