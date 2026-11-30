@@ -88,6 +88,11 @@ def apartado1()
 # APARTADO 4: ...
 # ============================================================
 
+# Constantes 
+GAMMA = 1.4
+R = 287.0
+Mach_Cr = 1.2
+
 def Temp(t: float | np.ndarray) -> float | np.ndarray:
     """Interpola la temperatura ambiente T(h) [K] asumiendo h(t) = 300*t [m]."""
     return np.interp(300 * t, h_atm, T_atm)
