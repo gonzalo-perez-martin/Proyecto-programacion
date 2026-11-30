@@ -91,9 +91,38 @@ def apartado1()
 
 
 # ============================================================
-# APARTADO 5: ...
+# APARTADO 5: Acelerómetro Virtual (Derivación Numérica)
 # ============================================================
 
+def aceleracion_longitudinal(t, v):
+    """Aceleración longitudinal del cohete a_long(t) = dv/dt [m/s²].
+    t: vector de tiempos [s]
+    v: vector de velocidades de telemetría [m/s]"""
+    return my_derivada(t, v)
+
+
+def apartado5():
+    """Calcula a_long(t) con diferencias finitas centradas de 2º orden
+    y lo compara con np.gradient."""
+    a_propia = aceleracion_longitudinal(t_vuelo, v_vuelo)   # implementación propia
+    a_numpy  = np_derivada(t_vuelo, v_vuelo)                # comprobación: NumPy
+
+    diff = np.max(np.abs(np.array(a_propia) - a_numpy))
+    a_max = np.max(a_numpy)
+
+    print(f"Apartado 5: La aceleración longitudinal inicial es {a_propia[0]:.2f} m/s² "
+          f"y la máxima es {a_max:.2f} m/s² ({a_max/9.81:.2f} g). "
+          f"La diferencia máxima entre la implementación propia y NumPy es "
+          f"{diff:.2e} m/s², lo que confirma que ambas coinciden.")
+
+    return {
+        "titulo": "Apartado 5: Acelerómetro virtual",
+        "xlabel": "Tiempo [s]",
+        "ylabel": "Aceleración [m/s²]",
+        "curvas": [(t_vuelo, a_numpy, "-", "a_long(t)")],
+        "barras": None,
+        "texto": f"a(0) = {a_propia[0]:.2f} m/s²\na_max = {a_max:.2f} m/s²",
+    }
 # ============================================================
 # APARTADO 6: Altitud apogeo (Integración numérica)
 # ============================================================
