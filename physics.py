@@ -85,71 +85,73 @@ def apartado1()
 
 
 # ============================================================
-# APARTADO 4: ...
+# APARTADO 4: Búsqueda del Régimen Transónico (Ecuación No Lineal)
 # ============================================================
 
-# Constantes 
-GAMMA = 1.4
-R = 287.0
-Mach_Cr = 1.2
+GAMMA = 1.4      # [-]
+R = 287.0        # [J/(kg·K)]
+MACH_CR = 1.2    # [-]
+
+# Altitud del cohete integrando la velocidad (trapecio acumulado) [m]
+h_vuelo = np.concatenate(([0.0], np.cumsum((v_vuelo[1:] + v_vuelo[:-1]) / 2 * np.diff(t_vuelo))))
 
 
-def v_vuelo(t: float | np.ndarray) -> float | np.ndarray:
-    """Calcula la velocidad de vuelo v(t) [m/s] en función del tiempo t [s]."""
+def velocidad(t):
+    """Velocidad del cohete v(t) [m/s]."""
     return 800 * np.sin(np.pi * t / 60) * np.exp(-0.02 * t)
 
 
-def Temp(t: float | np.ndarray) -> float | np.ndarray:
-    """Interpola la temperatura ambiente T(h) [K] asumiendo h(t) = 300*t [m]."""
-    return np.interp(300 * t, h_atm, T_atm)
+def temperatura(t):
+    """Temperatura T(t) [K]: altitud h(t) de la telemetría → interpolación en la atmósfera estándar."""
+    h = np.interp(t, t_vuelo, h_vuelo)
+    return np.interp(h, h_atm, T_atm)
 
 
-def a_sonido(t: float | np.ndarray) -> float | np.ndarray:
-    """Calcula la velocidad local del sonido a(t) [m/s]."""
-    return np.sqrt(GAMMA * R * Temp(t))
+def velocidad_sonido(t):
+    """Velocidad del sonido a(t) = sqrt(γ·R·T(t)) [m/s]."""
+    return np.sqrt(GAMMA * R * temperatura(t))
 
 
-def Mach(t: float | np.ndarray) -> float | np.ndarray:
-    """Calcula el número de Mach instantáneo M(t) = v(t) / a(t)."""
-    return v_vuelo(t) / a_sonido(t)
+def mach(t):
+    """Número de Mach M(t) = v(t) / a(t) [-]."""
+    return velocidad(t) / velocidad_sonido(t)
 
 
-def calcular_mach_critico(mach_objetivo: float = Mach_Cr) -> tuple[float, float, int]:
-    """
-    Calcula el instante crítico t_c [s] en el que el cohete alcanza Mach_Cr
-    resolviendo la ecuación no lineal Mach(t) - mach_objetivo = 0 mediante my_Newton.
+def apartado4():
+    """Instante t_c en el que el cohete alcanza Mach 1.2 durante el ascenso,
+    resolviendo M(t) - 1.2 = 0 con Newton y Bisección (propios y SciPy)."""
+    mach_vuelo = mach(t_vuelo)
+    i_max = np.argmax(mach_vuelo)
+    t_mach_max = t_vuelo[i_max]                       # fin de la rama ascendente
+    if mach_vuelo[i_max] < MACH_CR:
+        raise ValueError(f"El cohete no alcanza Mach {MACH_CR} (máximo {mach_vuelo[i_max]:.2f}).")
 
-    Justificación física del punto inicial (t0):
-    El perfil de Mach es unimodal en [0, 60] s, alcanzando su pico máximo (M ≈ 1.85)
-    en t ≈ 23.5 s. Se selecciona t0 en la rama ascendente (t0 = 6.0 s si M < 1.0,
-    o t0 = 12.0 s en caso contrario) para asegurar la convergencia al primer cruce
-    transónico y evitar la raíz secundaria de la fase de descenso.
-    """
-    if mach_objetivo > 1.84:
-        raise ValueError(f"El cohete no alcanza Mach {mach_objetivo:.2f} en el intervalo analizado (máximo M ≈ 1.85).")
+    f = lambda t: float(mach(t)) - MACH_CR            # ecuación a resolver: f(t) = 0
 
-    t0 = 6.0 if mach_objetivo < 1.0 else 12.0
-    f_objetivo = lambda t: float(Mach(t)) - mach_objetivo
+    t_newton, _, it_newton = my_Newton(f, 10.0)                  # implementación propia
+    t_bisec,  _, it_bisec  = my_Bisection(f, 0.0, t_mach_max)    # implementación propia
+    t_sp_newton = sp_Newton(f, 10.0)                             # comprobación: SciPy
+    t_sp_bisec  = sp_Bisection(f, 0.0, t_mach_max)               # comprobación: SciPy
 
-    t_c, dx, n_iter = my_Newton(f_objetivo, t0)
+    t_c = t_newton
+    h_c = np.interp(t_c, t_vuelo, h_vuelo)
+    diff = max(abs(t_newton - t_bisec), abs(t_newton - t_sp_newton), abs(t_newton - t_sp_bisec))
 
-    if not (0.0 <= t_c <= 23.5):
-        raise ValueError("La raíz obtenida queda fuera de la fase de ascenso.")
+    print(f"Apartado 4: El cohete alcanza Mach {MACH_CR} a los {t_c:.4f} s, a una altitud de "
+          f"{h_c:.1f} m. Newton converge en {it_newton} iteraciones y Bisección en {it_bisec}; "
+          f"la diferencia máxima con SciPy es de {diff:.2e} s, lo que confirma el resultado. "
+          f"El Mach máximo es {mach_vuelo[i_max]:.3f} a los {t_mach_max:.2f} s.")
 
-    # Validación física (SI): para Mach_Cr = 1.2 se obtiene t_c ≈ 11.48 s y h ≈ 3445 m,
-    # orden de magnitud físicamente coherente con el lanzamiento de un cohete sonda.
-    altitud_c = 300.0 * t_c
-
-    return t_c, altitud_c, n_iter
-
-# Evalúa de forma vectorizada el perfil completo de Mach en todo el intervalo de vuelo
-mach_analizados = Mach(t_vuelo)
-
-# Calcula el instante exacto t_c [s], la altitud [m] y las iteraciones mediante Newton-Raphson
-t_c, altitud_c, n_iter = calcular_mach_critico(Mach_Cr)
-
-print(f"El cohete alcanza Mach Crítico {Mach_Cr:.2f} a los {t_c:.5f} s y {altitud_c:.2f} m de altitud ({n_iter} iter), orden de magnitud coherente con el empuje inicial en baja atmósfera.")
-
+    return {
+        "titulo": "Apartado 4: Régimen transónico",
+        "xlabel": "Tiempo [s]",
+        "ylabel": "Número de Mach [-]",
+        "curvas": [(t_vuelo, mach_vuelo, "-", "M(t)"),
+                   (t_vuelo, np.full_like(t_vuelo, MACH_CR), "--", f"M = {MACH_CR}"),
+                   ([t_c], [MACH_CR], "o", f"t_c = {t_c:.2f} s")],
+        "barras": None,
+        "texto": f"t_c = {t_c:.4f} s\nh_c = {h_c:.1f} m\nNewton: {it_newton} it.\nBisección: {it_bisec} it.",
+    }
 # ============================================================
 # APARTADO 5: Acelerómetro Virtual (Derivación Numérica)
 # ============================================================
