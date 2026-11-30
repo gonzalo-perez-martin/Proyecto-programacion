@@ -195,10 +195,9 @@ def my_Bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
 from scipy.optimize import newton, bisect
 
 # 1. Newton-Raphson en SciPy (si no le pasas derivada fprime, usa secante/derivada numérica igual que tu código)
-t_c_newton = newton(f_objetivo, x0=12.0, tol=1e-10, maxiter=100)
 
 # 2. Bisección en SciPy (recibe la función y los extremos a y b del intervalo)
-t_c_bisect = bisect(f_objetivo, a=0.0, b=23.5, xtol=1e-10, maxiter=100)
+
 
 # ============================================================
 # APARTADO 5: Derivacion Numérica
