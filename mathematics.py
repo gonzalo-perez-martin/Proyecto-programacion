@@ -113,8 +113,10 @@ def Gauss(A,b):
 
 # --- 2.1 Implementación propia ---
 
-
-# --- 2.2 Implementación con NumPy ---
+Para hallar la recta de mejor ajuste (y = b0 + b1 * x), utilizaremos las fórmulas de la regresión lineal simple. Estas definen b1 y b0:
+->  b1 = sum[(vi - vm)(fi - fm)] / (vi - vm) ** 2
+->  b0 = ym - b1 * fm
+(donde vi es cada valor individual del voltaje, fi es cada valor individual de la fuerza, vm es el voltaje medio y fi es la fuerza media)
 
 def my_regression(v: ndarray , f: ndarray):
     v = array(v, dtype=float)
@@ -136,6 +138,8 @@ def my_regression(v: ndarray , f: ndarray):
     b0 = fm - b1 * vm
 
     return b1, b0
+
+# --- 2.2 Implementación con NumPy ---
 
 
 # ============================================================
