@@ -23,7 +23,7 @@ Contenido:
 # --- 1.1 Implementación propia ---
 
 def my_Gauss(A,b):
-  n = len(b)   x = zeros(n)  # n es el número de incognitas y x donde guardaremos las soluciones
+  n = len(b) ; x = zeros(n)  # n es el número de incognitas y x donde guardaremos las soluciones
   # Eliminación hacia adelante
   for k in range(n-1):                             # Recorremos columnas donde se usa un pivote
       for i in range(k+1, n):                      # Recorremos las filas debajo del pivote
