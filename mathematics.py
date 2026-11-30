@@ -142,6 +142,14 @@ def my_vandermonde(x: np.ndarray, y: np.ndarray, k: np.ndarray) -> np.ndarray:
 # ============================================================
 
 # --- 4.1 Implementación propia ---
+
+def derivada_centrada_función(f, x, h=1e-7):
+    """
+    Calcula la derivada de una función f en el punto x mediante
+    diferencias finitas centrales (esquema de orden O(h^2)).
+    """
+    return (f(x + h) - f(x - h)) / (2 * h)
+
 def my_Newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
     """
     Calcula la raíz de f(x) = 0 mediante Newton-Raphson recursivo,
