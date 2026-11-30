@@ -112,6 +112,26 @@ def Gauss(A,b):
 
 # --- 2.2 Implementación con NumPy ---
 
+def my_regression(v: ndarray , f: ndarray):
+    v = array(v, dtype=float)
+    f = array(f, dtype=float)
+
+    if v.ndim != 1 or f.ndim != 1 or len(v) != len(f):
+        raise ValueError("Los vectores deben ser unidimensionales")
+    if len(v) < 2:
+        raise ValueError("Se necesitan al menos dos puntos")
+
+    vm = v.mean()
+    fm = f.mean()
+
+    den_b1 = ((v - vm) ** 2).sum()
+    if den_b1 == 0:
+        raise ValueError("Los valores de x deben ser distintos")
+
+    b1 = ((v - vm) * (f - fm)).sum() / den_b1
+    b0 = fm - b1 * vm
+
+    return b1, b0
 
 
 # ============================================================
