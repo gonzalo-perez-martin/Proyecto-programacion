@@ -103,7 +103,7 @@ def a_sonido(t: float | np.ndarray) -> float | np.ndarray:
 
 def Mach(t: float | np.ndarray) -> float | np.ndarray:
     """Calcula el número de Mach instantáneo M(t) = v(t) / a(t)."""
-    return v_vuelo(t) / a_sonido(t)
+    return v_vuelo / a_sonido(t)
 
 def calcular_mach_critico(mach_objetivo: float = Mach_Cr) -> tuple[float, float, int]:
     """
