@@ -70,6 +70,8 @@ def apartado1()
       "xlabel": "Apoyos de la plataforma",
       "ylabel": "Fuerza de reacción [N]",
       "curvas": []
+      "barras": (etiquetas, reacciones),
+      "texto":  f"R1 = {reacciones[0]:.2f} N\nR2 = {reacciones[1]:.2f} N\nR3 = {reacciones[2]:.2f} N",
 # ============================================================
 # APARTADO 2: ...
 # ============================================================
