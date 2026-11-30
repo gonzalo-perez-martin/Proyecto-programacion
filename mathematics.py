@@ -17,7 +17,7 @@ Contenido:
 
 
 # ============================================================
-# APARTADO 1: ...
+# APARTADO 1: Resolución de sistemas lineales
 # ============================================================
 
 # --- 1.1 Implementación propia ---
