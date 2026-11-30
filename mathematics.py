@@ -157,10 +157,13 @@ def my_Newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
     """
     # Llamamos internamente a la función de derivada en el punto actual x0
     derivada = derivada_centrada_función(f, x0)
-    
+
     if abs(derivada) <1e-12:
         raise ValueError("La derivada numérica se aproxima a cero. No se puede continuar.")
-        
+
+    if n_iter>=max_iter:
+        raise ValueError("Newton no converge porque se ha alcanzado el límite de iteraciones")
+      
     dx = -f(x0) / derivada
     x_siguiente = x0 + dx
     n_iter_siguiente = n_iter + 1
