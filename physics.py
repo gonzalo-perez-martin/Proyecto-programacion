@@ -121,7 +121,7 @@ def apartado4():
     """Instante t_c en el que el cohete alcanza Mach 1.2 durante el ascenso,
     resolviendo M(t) - 1.2 = 0 con Newton y Bisección (propios y SciPy)."""
     mach_vuelo = mach(t_vuelo)
-    i_max = np.argmax(mach_vuelo)
+    i_max = np.argmax(mach_vuelo) 
     t_mach_max = t_vuelo[i_max]                       # fin de la rama ascendente
     if mach_vuelo[i_max] < MACH_CR:
         raise ValueError(f"El cohete no alcanza Mach {MACH_CR} (máximo {mach_vuelo[i_max]:.2f}).")
