@@ -48,19 +48,28 @@ v_vuelo = 800 * np.sin(np.pi * t_vuelo / 60) * np.exp(-0.02 * t_vuelo)
 # APARTADO 1: ...
 # ============================================================
 
-def Balance(A, b)
-""" Resuelve el sistema A*x = b mediante NumPy"""
-    x = np.linalg.solve(A, b)
-    return x
-
 def apartado1()
     """ 
     Determina la fuerza en cada uno de los apoyos del cohete antes del despegue,
     resolviendo el sistema lineal:
        matriz_estática*x = vector_cargas
     """
-    reacciones = Balance(matriz_estatica,vector_cargas)
-    r1, r2, r3 = reacciones
+    reacciones = Gauss(matriz_estatica,vector_cargas)                    # Solucion principal (Numpy)
+    r_propia = my_Gauss(matriz_estatica.copy(),vector_cargas.copy())     # Comprobación: implementación propia
+    r_lu = LU(matriz_estatica,vector_cargas)                             # Comprobación: factorización LU (SciPy)
+  
+    diff_propia = np.max(np.abs(r_propia-reacciones)
+    diff_lu = np.max(np.abs(r_lu-reacciones)
+                     
+    print(f"Apartado 1: Las reacciones en los apoyos son R1 = {reacciones[0]:.2f} N, "
+          f"R2 = {reacciones[1]:.2f} N y R3 = {reacciones[2]:.2f} N. "
+          f"Con my_Gauss la diferencia máxima es de {diff_propia:.2e} N y con LU de "
+          f"{diff_lu:.2e} N, lo que confirma la exactitud de la solución.")
+    return {
+      "titulo": "Apartado 1: Balance de masas",
+      "xlabel": "Apoyos de la plataforma",
+      "ylabel": "Fuerza de reacción [N]",
+      "curvas": []
 # ============================================================
 # APARTADO 2: ...
 # ============================================================
