@@ -93,7 +93,7 @@ R = 287.0        # [J/(kg·K)]
 MACH_CR = 1.2    # [-]
 
 # Altitud del cohete integrando la velocidad (trapecio acumulado) [m]
-h_vuelo = np.concatenate(([0.0], np.cumsum((v_vuelo[1:] + v_vuelo[:-1]) / 2 * np.diff(t_vuelo))))
+h_vuelo = cumulative_trapezoid(v_vuelo, t_vuelo, initial=0)
 
 
 def velocidad(t):
