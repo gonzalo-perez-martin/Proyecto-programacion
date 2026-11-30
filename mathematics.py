@@ -38,27 +38,22 @@ def my_Gauss(A,b):
   return x                                                   # se pasan esos términos al otro lado y se divide por el coeficiente de la incógnita que se quiere obtener (basicamente un despeje)
 
 
-def my_Jacobi(A, b): 
-    N = len(b)                                      # N es el número de incógnitas
-    x, D, R = zeros(N), zeros(N), zeros((N,N))      # x es el vector inicial de incógnitas, D almacenará la diagonal principal y R los elementos fuera de la diagonal principal
-    xn = 1 + x                                      # Se crea una aproximacion diferente de x para que entre en bucle
-    tolerance = 1e-10                               # Se establece el error maximo permitido
-    k, max_iter = 0, 100                            # k es el contador de iteraciones y 100 el maximo
-  #Iteración
-    for i in range(N): 
-        for j in range(N): 
-            if i == j:                               # Se toma lña diagonal principal i==j
-                D[i] = A[i,j]                        # Se guardan los elementos en la diagonal
-                R[i,j] = 0                           # Se pone un 0 en esa posición de R (se quita la diagonal principal en R)
-            else:
-                R[i,j] = A[i,j]                      #Se guarda el elemento en R
-   
-    while norm(xn - x) > tolerance and k < max_iter:    # Se calcula la diferencia entre las aproximaciones y tolerance comprueba si todavia se está lejos de la aproximación y se ve si se superaron las iteraciones
-        x = xn                                          # Se guarda la aproximación anterior
-        xn = (b - dot(R, x)) / D                        # Calculamos una nueva aproximación, todo esto se basa en la formula matemática de Jacobi
-        k += 1                                          # Se suma una iteración evitando que siga hasta el infinito
+def my_jacobi(matriz_A, vector_b, tolerancia=1e-10, max_iter=100):
 
-    return xn
+    A = np.asarray(matriz_A, dtype=float)
+    b = np.asarray(vector_b, dtype=float)
+    n = len(b)
+
+    D = np.diag(A)
+    R = A - np.diag(D)
+
+    def iterar(x_2, x_1, k):
+        if np.linalg.norm(x_1 - x_2) <= tolerancia or k >= max_iter:
+            return x_1
+        siguiente_x = (b - np.dot(R, x_1)) / D
+        return iterar(x_1, siguiente_x, k + 1)
+
+    return iterar(np.zeros(n), np.ones(n), 0)
 
 
 def my_Gauss_Seidel(A, b):
