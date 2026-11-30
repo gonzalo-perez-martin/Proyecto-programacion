@@ -4,7 +4,7 @@ Funciones matemáticas utilizadas en el proyecto AeroPy-I.
 
 Contenido:
   Apartado 1: Resolución de sistemas lineales
-      1.1 Funciones propias (my_Gauss, my_Jacobi, my_Gauss_Seidel)
+      1.1 Implementacion propia (my_Gauss, my_Jacobi, my_Gauss_Seidel)
       1.2 Implementacion con Numpy (LU, Gauss)
   Apartado 2: ...
   Apartado 3: ...
