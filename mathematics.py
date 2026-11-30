@@ -142,7 +142,7 @@ def my_vandermonde(x: np.ndarray, y: np.ndarray, k: np.ndarray) -> np.ndarray:
 # ============================================================
 
 # --- 4.1 Implementación propia ---
-def calcular_newton_raphson(f, x0, tol=1e-10, max_iter=100, n_iter=0):
+def my_Newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
     """
     Calcula la raíz de f(x) = 0 mediante Newton-Raphson recursivo,
     utilizando derivación numérica interna (sin bucles ni numpy).
@@ -162,7 +162,7 @@ def calcular_newton_raphson(f, x0, tol=1e-10, max_iter=100, n_iter=0):
         return x_siguiente, dx, n_iter_siguiente  
         
     # Paso recursivo: volvemos a llamarnos con el nuevo valor x_siguiente
-    return calcular_newton_raphson(f, x_siguiente, tol, max_iter, n_iter_siguiente)
+    return my_Newton(f, x_siguiente, tol, max_iter, n_iter_siguiente)
 
 # --- 4.2 Implementación con NumPy ---
 
