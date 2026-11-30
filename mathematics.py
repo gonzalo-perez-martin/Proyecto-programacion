@@ -38,12 +38,8 @@ def my_Gauss(A,b):
   return x                                                   # se pasan esos términos al otro lado y se divide por el coeficiente de la incógnita que se quiere obtener (basicamente un despeje)
 
 
-def my_jacobi(matriz_A, vector_b, tolerancia=1e-10, max_iter=100):
-
-    A = np.asarray(matriz_A, dtype=float)
-    b = np.asarray(vector_b, dtype=float)
+def my_jacobi(A, b, tolerancia=1e-10, max_iter=100):
     n = len(b)
-
     D = np.diag(A)
     R = A - np.diag(D)
 
