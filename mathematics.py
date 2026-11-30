@@ -51,7 +51,7 @@ def my_Jacobi(A, b):
             else:
                 R[i,j] = A[i,j]                      #Se guarda el elemento en R
    
-    while norm(xn - x) > tolerance and k < max_iter:    # Se calcula la direfencia entre las aproximaciones y tolerance comprueba si todavia se está lejos de la aproximación y se ve si se superaron las iteraciones
+    while norm(xn - x) > tolerance and k < max_iter:    # Se calcula la diferencia entre las aproximaciones y tolerance comprueba si todavia se está lejos de la aproximación y se ve si se superaron las iteraciones
         x = xn                                          # Se guarda la aproximación anterior
         xn = (b - dot(R, x)) / D                        # Calculamos una nueva aproximación, todo esto se basa en la formula matemática de Jacobi
         k += 1                                          # Se suma una iteración evitando que siga hasta el infinito
@@ -77,7 +77,7 @@ def my_Gauss_Seidel(A, b):
          
         Error = norm(x2-x1)                                          # Calculamos la diferencia entre las aproximaciones
         k += 1                                                       # Sumamos una iteración
-      
+      return x2
 
 # --- 1.2 Implementación con NumPy ---
 
