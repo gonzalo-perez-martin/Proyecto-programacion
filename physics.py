@@ -76,26 +76,60 @@ def apartado1()
 # APARTADO 2: ...
 # ============================================================
 
+Dados dos vectores voltaje_sensor y fuerza_real, estos ven representados en la gráfica como 5 puntos no alineados. Nuestra labor será hallar la recta de mínimos
+cuadrados (mínima distancia a los puntos) con un error de ||f(x*) - b||min, donde f(x*) es la solución aproximada por mínimos cuadrados y b es la solución real
+fuera del subespacio Imagen.
+
 def my_regression (v: ndarray , f: ndarray):
+
+
+Definimos los vectores como números decimales:
+
     v = array(v, dtype=float)
     f = array(f, dtype=float)
+
+
+Establecemos que los vectores deben ser unidimensionales, pertenecientes a cada eje cartesiano, y deben haber al menos dos puntos, pues con uno solo hay infinitas
+soluciones al haber infinitas rectas que rotan sobre un punto. Además, lo ideal es hallar más de dos puntos, pues al haber únicamente dos puntos la regresión sería
+innecesaria. Si son más de dos puntos, lo ideal es que estén desalineados, para que se produzca un mínimo error y sea conveniente la utilización de la regresión
+lineal.
 
     if v.ndim != 1 or f.ndim != 1 or len(v) != len(f):
         raise ValueError("Los vectores deben ser unidimensionales")
     if len(v) < 2:
         raise ValueError("Se necesitan al menos dos puntos")
 
+
+Hallamos la media de los voltajes y las fuerzas proporcionadas para su posterior uso en las fórmulas de regresión lineal.
+  
     vm = v.mean()
     fm = f.mean()
 
-    den_b1 = ((v - vm) ** 2).sum()
-    if den_b1 == 0:
+La primera fórmula de regresión lineal será su pendiente, que será de la forma: b1 = sum[(vi - vm)(fi - fm)] / (vi - vm) ** 2. En este caso, hemos separado el
+denominador del numerador para una mayor comodidad a la hora de programar. Hablando de física, b1 es la variación de la fuerza estimada respecto a la variación
+del voltaje:
+    
+den_b1 = ((v - vm) ** 2).sum()
+  
+Este no puede ser igual a 0, para evitar una discontinuidad k / 0 :
+
+if den_b1 == 0:
         raise ValueError("Los valores de x deben ser distintos")
 
+Finalmente, aplicamos la fórmula:
+
     b1 = ((v - vm) * (f - fm)).sum() / den_b1
-    b0 = fm - b1 * vm
+
+
+La segunda fórmula de regresión lineal corresponde al término independiente b0. Esta corresponderá a la fuerza estimada cuando el voltaje es 0:   
+
+b0 = fm - b1 * vm
+
+Finalmente, la función devolverá los valores de b1 y b0:
 
     return b1, b0
+
+Ahora, para su puesta en práctica, con los datos proporcionados:
 
 voltaje_sensor = array([0.0, 1.25, 2.45, 3.80, 5.10])
 fuerza_real = array([0.0, 15.2, 31.0, 48.5, 65.3])
