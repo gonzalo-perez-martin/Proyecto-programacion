@@ -6,9 +6,15 @@ Contenido:
   Apartado 1: Resolución de sistemas lineales
       1.1 Implementacion propia (my_Gauss, my_Jacobi, my_Gauss_Seidel)
       1.2 Implementacion con Numpy (LU, Gauss)
-  Apartado 2: ...
-  Apartado 3: ...
-  Apartado 4: ...
+  Apartado 2: Regresíon Lineal
+      2.1 Implementación propia (my_regresion)
+      2.2 Implementación con Numpy (np.polyfit)
+  Apartado 3: Interpolación 1D
+      3.1 Implementación propia (my_vandermonde, my_lagrange)
+      3.2 Implementación con Numpy (np.interp)
+  Apartado 4: Ecuación No lineal
+      4.1 Implementación propia (my_Newton, my_Bisection)
+      4.2 Implementación con Numpy/ Scipy (sp_Newton, sp_Bisection)
   Apartado 5: Derivación Numérica
       5.1 Implementacion propia (my_D.retrasada, my_D.centrada, my_D.avanzada)
       5.2 Implementacion con Numpy (np.gradient)
@@ -99,6 +105,7 @@ def Gauss(A,b):
 # ============================================================
 
 # --- 3.1 Implementación propia ---
+
 import numpy as np
 
 def my_vandermonde(x: np.ndarray, y: np.ndarray, k: np.ndarray) -> np.ndarray:
@@ -123,6 +130,33 @@ def my_vandermonde(x: np.ndarray, y: np.ndarray, k: np.ndarray) -> np.ndarray:
     p = V_eval @ a                           # Dimensión: (M,)
 
     return p
+
+def my_lagrange(x:np.ndarray, y:np.ndarray, k:np.ndarray): # Con x= coordenadas de las abscisas de los nodos, y= imágenes de los nodos, k= puntos donde se evaluará el polinomio interpolante.
+
+    N = len(x) # Definimos el número de nodos conocidos como N.
+
+    #Empezamos creando los polinomios I sub k(x) para cada nodo. Nos enfocamos primero en el denominador:
+    den = np.prod((np.array([x]).T -x) + np.identity(N), axis=1) #Creamos una matriz (N,N) en la cual cada fila i contiene los valores (x[i]-x[j]) para j=0,...,N-1. Luego, sumamos la matriz identidad para evitar que se genere un cero en la diagonal principal. Finalmente, calculamos el producto de cada fila para obtener el denominador de cada polinomio I sub k(x).
+
+    #Creamos el numerador:
+    #Distancia entre cada punto k y los nodos (x-x(0), x-x(1), ..., x-x(N-1))
+    diff_eval = np.array([k]).T - x
+
+    #Calculamos el producto (k - x(i)) en cada fila
+    prod_total = np.prod(diff_eval, axis=1, keepdims=True)
+
+    #Evitamos dividir entre cero cuando k es un nudo. Reemplazamos los ceros por unos, ya que este es el elemento neutro de la disivisión.
+    diff_safe = np.where(diff_eval == 0, 1.0, diff_eval)
+    num = prod_total / diff_safe
+
+    #Creamos las bases de Lagrange dividiendo numerador por denominador.
+    I = num / den
+
+    #Cuando el punto k coincide con un nodo, el polinomio de Lagrange correspondiente debe ser 1 y los demás 0. Por lo tanto, reemplazamos los valores de I por 1 en las posiciones donde diff_eval es cero.
+    I = np.where(diff_eval == 0, 1.0, I)
+
+    #Sumamos los polinomios de Lagrange multiplicados por las imágenes de los nodos para obtener el polinomio interpolante evaluado en los puntos k.
+    return I @ y
 
 # --- 3.2 Implementación con NumPy ---
 
