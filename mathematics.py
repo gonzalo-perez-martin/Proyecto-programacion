@@ -84,6 +84,9 @@ def LU(A,b):
     x = lu_solve((lu, piv), b)                     # Se resuelven los sistemas triangulares utilizando LU
     return x
 
+def Gauss(A,b):
+    x = linalg.solve(A,b)
+    return x
 
 # ============================================================
 # APARTADO 2: ...
