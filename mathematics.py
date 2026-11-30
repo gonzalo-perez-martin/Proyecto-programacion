@@ -106,7 +106,30 @@ def Gauss(A,b):
 # ============================================================
 
 # --- 3.1 Implementación propia ---
+import numpy as np
 
+def my_vandermonde(x: np.ndarray, y: np.ndarray, k: np.ndarray) -> np.ndarray:
+    # Definimos el número de nodos conocidos como N
+    N = len(x)
+
+    # Ya que x nos indica la coordenada de la abscisa de cada nodo, lo buscaremos convertir en columna debido a que en la matriz de vandermonde cada fila pertenece a un nodo y cada columna a un exponente, es por ello que además creamos la matriz exp.
+    x_columna = np.array([x]).T       # Matriz (N,1) -> (x[0], x[1], ..., x[N-1])
+    exp = np.arange(N)                # Matriz (1,N) -> (0, 1, 2, ..., N-1)
+
+    # Creamos la matriz de Vandermonde. Tomamos los valores x de cada nodo, los colocamos por columnas y los elevamos a cada exponente desde 0 hasta N-1. Esto nos da una matriz cuadrada de dimensión (N, N) que no es otra que la matriz de Vandermonde.
+    V = x_columna ** exp             
+
+    # Resolvemos el sistema lineal V x a = y (donde y son las imágenes de los valores x de los nodos) para obtener los coeficientes (a[0], a[1], ..., a[N-1]) del polinomio interpolante. Cabe aclararar que para n puntos, el polinomio interpolante es de grado menor o igual a N-1.
+    a = np.linalg.solve(V, y)           # Dimensión: (N,1)
+
+    # Para poder evaluar el polinomio de coeficientes a en k puntos, debemos crear otra matriz de vandermonde, pero con vlaoeres k en lugar de x. Para ello, convertimos k en columna y lo elevamos a los exponentes.
+    k_col = np.array([k]).T              # Dimensión: (M, 1)
+    V_eval = k_col ** exp                # Dimensión: (M, N)
+
+    # Realizamos el producto matricial entre la matriz de Vandermonde evaluada en k y los coeficientes del polinomio. Esto nos da como resultado el polinomio evaluado en los puntos k.
+    p = V_eval @ a                           # Dimensión: (M,)
+
+    return p
 
 # --- 3.2 Implementación con NumPy ---
 
