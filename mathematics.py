@@ -148,7 +148,7 @@ def my_Newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
     utilizando derivación numérica interna (sin bucles ni numpy).
     """
     # Llamamos internamente a la función de derivada en el punto actual x0
-    derivada = calcular_derivada_numerica(f, x0)
+    derivada = my_D_centrada(f, x0)
     
     if abs(derivada) <1e-12:
         raise ValueError("La derivada numérica se aproxima a cero. No se puede continuar.")
