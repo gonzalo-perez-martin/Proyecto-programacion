@@ -164,6 +164,32 @@ def my_Newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
     # Paso recursivo: volvemos a llamarnos con el nuevo valor x_siguiente
     return my_Newton(f, x_siguiente, tol, max_iter, n_iter_siguiente)
 
+
+def my_Bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
+    """
+    Calcula la raíz de f(x) = 0 en el intervalo [x1, x2] mediante el método
+    de Bisección recursivo (sin bucles ni numpy).
+    """
+    if n_iter == 0 and f(x1) * f(x2) >= 0:
+        raise ValueError("El intervalo [x1, x2] no cumple el teorema de Bolzano (f(x1) y f(x2) deben tener signos opuestos).")
+    if n_iter >= max_iter:
+        raise ValueError("No converge: se alcanzó el límite de iteraciones.")
+
+    # Calculamos el punto medio del intervalo actual
+    xm = (x1 + x2) / 2.0
+    n_iter_siguiente = n_iter + 1
+
+    # Caso base: el ancho del intervalo ya es menor que la tolerancia exigida
+    if abs(x2 - x1) <= tol or f(xm) == 0:
+        return xm, abs(x2 - x1), n_iter_siguiente
+
+    # Paso recursivo: descartamos la mitad donde no hay cambio de signo
+    if f(xm) * f(x2) > 0:
+        return my_Bisection(f, x1, xm, tol, max_iter, n_iter_siguiente)
+    else:
+        return my_Bisection(f, xm, x2, tol, max_iter, n_iter_siguiente)
+
+
 # --- 4.2 Implementación con NumPy ---
 
 
