@@ -201,17 +201,18 @@ def my_Bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
         return my_Bisection(f, xm, x2, tol, max_iter, n_iter_siguiente)
 
 
-# --- 4.2 Implementación con NumPy ---
+# --- 4.2 Implementación con SciPy ---
 
 from scipy.optimize import newton, bisect
 
-def sc_opt_Newton(f, x0):
-    x = newton(f, x0, tol=1e-10)
-    return x
+def sp_Newton(f, x0, tol=1e-10, max_iter=100):
+    """Newton de SciPy (sin derivada analítica → usa el método de la secante)."""
+    return newton(f, x0=x0, tol=tol, maxiter=max_iter)
 
-def sc_opt_bisection(f, x1, x2):
-    x = bisect(f, x1, x2, xtol=1e-10)
-    return x
+
+def sp_Bisection(f, x1, x2, tol=1e-10, max_iter=100):
+    """Bisección de SciPy."""
+    return bisect(f, a=x1, b=x2, xtol=tol, maxiter=max_iter)
 
 # ============================================================
 # APARTADO 5: Derivacion Numérica
