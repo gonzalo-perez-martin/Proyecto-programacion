@@ -68,6 +68,6 @@ mach_analizados = Mach(t_vuelo)
 # Calcula el instante exacto t_c [s], la altitud [m] y las iteraciones mediante Newton-Raphson
 t_c, altitud_c, n_iter = calcular_mach_critico(Mach_Cr)
 
-print(f"El cohete alcanza Mach Crítico {Mach_Cr:.2f} a los {t_c:.5f} s y {altitud_c:.2f} m de altitud ({n_iter} iter), orden de magnitud coherente con el empuje inicial en baja atmósfera.")
+print(f"El cohete alcanza Mach Crítico {Mach_Cr:.2f} a los {t_c:.5f} s y {altitud_c:.2f} m de altitud ({n_iter} iteraciones), orden de magnitud coherente con el empuje inicial en baja atmósfera.")
 
 
