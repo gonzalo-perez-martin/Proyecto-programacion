@@ -77,57 +77,27 @@ def my_linalg_solve(A, b):
 
     # I) my_regression
 
-def my_regression(A, b):
-    rows = len(A)
+def my_regression(v: ndarray , f: ndarray):
+    v = array(v, dtype=float)
+    f = array(f, dtype=float)
 
-    if rows == 0 or len(b) != rows:
-        raise ValueError("Dimensiones incompatibles")
+    if v.ndim != 1 or f.ndim != 1 or len(v) != len(f):
+        raise ValueError("Los vectores deben ser unidimensionales")
+    if len(v) < 2:
+        raise ValueError("Se necesitan al menos dos puntos")
 
-    columns = len(A[0])
-    if columns == 0:
-        raise ValueError("A debe tener al menos una columna")
+    vm = v.mean()
+    fm = f.mean()
 
-    for row in A:
-        if len(row) != columns:
-            raise ValueError("Todas las filas de A deben tener la misma longitud")
+    den_b1 = ((v - vm) ** 2).sum()
+    if den_b1 == 0:
+        raise ValueError("Los valores de x deben ser distintos")
 
-    # Construición de la matriz aumentada de (A(traspuesta)A)x = A(traspuesta)b.
-    M = [[0.0 for _ in range(columns + 1)] for _ in range(columns)]
+    b1 = ((v - vm) * (f - fm)).sum() / den_b1
+    b0 = fm - b1 * vm
 
-    for i in range(columns):
-        for j in range(columns):
-            for k in range(rows):
-                M[i][j] += A[k][i] * A[k][j]
+    return b1, b0
 
-        for k in range(rows):
-            M[i][columns] += A[k][i] * b[k]
-
-    # Eliminación de Gauss con pivoteo parcial.
-    for k in range(columns):
-        pivot = k
-        for i in range(k + 1, columns):
-            if abs(M[i][k]) > abs(M[pivot][k]):
-                pivot = i
-
-        if M[pivot][k] == 0:
-            raise ValueError("No hay una solución única")
-
-        M[k], M[pivot] = M[pivot], M[k]
-
-        for i in range(k + 1, columns):
-            factor = M[i][k] / M[k][k]
-            for j in range(k, columns + 1):
-                M[i][j] -= factor * M[k][j]
-
-    # Sustitución hacia atrás.
-    x = [0.0] * columns
-    for i in range(columns - 1, -1, -1):
-        sum = M[i][columns]
-        for j in range(i + 1, columns):
-            sum -= M[i][j] * x[j]
-        x[i] = sum / M[i][i]
-
-    return x
 
 
 #3) PERFIL ATMOSFÉRICO
