@@ -139,10 +139,53 @@ m, c = my_regression (voltaje_sensor, fuerza_real)
 print(f"Recta de ajuste: y = {m}x + {c}")
 
 # ============================================================
-# APARTADO 3: ...
+# APARTADO 3: Perfil Atmosférico (Interpolación 1D)
 # ============================================================
 
+def altitud_aprox(t):
+    """Altitud aproximada del cohete h(t) = 300·t [m] (hipótesis del enunciado)."""
+    return 300.0 * t
 
+
+def apartado3():
+    """Temperatura ambiente T(t) a lo largo de t_vuelo, con h(t) = 300·t.
+    Se usa np.interp (lineal a trozos) porque es estable: no oscila entre nodos y,
+    fuera de la tabla, mantiene el último valor en vez de dispararse.
+    Se compara con el polinomio global de grado 7 (my_vandermonde y my_lagrange):
+      - ambos coinciden entre sí (teorema de unicidad del polinomio interpolador),
+      - dentro de la tabla oscila ligeramente (fenómeno de Runge),
+      - fuera de la tabla (h > 14 km) extrapola y da valores sin sentido físico."""
+    h_teorica = altitud_aprox(t_vuelo)                         # altitud [m]
+    T_vuelo   = np.interp(h_teorica, h_atm, T_atm)             # temperatura [K]
+
+    # Comprobación: polinomio global de grado 7 (implementaciones propias)
+    T_vandermonde = my_vandermonde(h_atm, T_atm, h_teorica)
+    T_lagrange    = my_lagrange(h_atm, T_atm, h_teorica)
+
+    dentro = h_teorica <= h_atm[-1]                            # instantes con h dentro de la tabla
+    diff_propias = np.max(np.abs(T_vandermonde - T_lagrange))
+    diff_runge   = np.max(np.abs(T_lagrange[dentro] - T_vuelo[dentro]))
+    diff_extrap  = np.max(np.abs(T_lagrange[~dentro] - T_vuelo[~dentro]))
+    t_fuera = h_atm[-1] / 300.0                                # instante en que se sale de la tabla
+
+    print(f"Apartado 3: La temperatura cae desde {T_vuelo[0]:.2f} K en el despegue hasta "
+          f"{np.min(T_vuelo):.2f} K. A partir de t = {t_fuera:.1f} s el cohete supera los "
+          f"{h_atm[-1]/1000:.0f} km de la tabla y se supone estratosfera isoterma. "
+          f"my_vandermonde y my_lagrange coinciden con una diferencia de {diff_propias:.2e} K "
+          f"(unicidad del polinomio). Dentro de la tabla el polinomio de grado 7 se separa hasta "
+          f"{diff_runge:.2f} K de np.interp (Runge), y fuera de ella hasta {diff_extrap:.1f} K "
+          f"(extrapolación), lo que justifica usar interpolación lineal a trozos.")
+
+    return {
+        "titulo": "Apartado 3: Temperatura ambiente T(t)",
+        "xlabel": "Tiempo [s]",
+        "ylabel": "Temperatura [K]",
+        "curvas": [(t_vuelo, T_vuelo, "k-", "np.interp (lineal a trozos)"),
+                   (t_vuelo[dentro], T_lagrange[dentro], "b--", "Polinomio grado 7 (Lagrange)"),
+                   (h_atm / 300.0, T_atm, "ro", "Nodos de la tabla")],
+        "barras": None,
+        "texto": f"Runge (dentro): {diff_runge:.2f} K\nExtrapolación (fuera): {diff_extrap:.1f} K",
+    }
 
 # ============================================================
 # APARTADO 4: Búsqueda del Régimen Transónico (Ecuación No Lineal)
