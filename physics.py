@@ -297,6 +297,49 @@ def apartado6():
 # APARTADO 7: Presión dinámica y Max-Q 
 # ============================================================
 
+def apartado7():
+    """
+    Calcula la presión dinámica q(t) de la trayectoria real integrada h_real(t) = integral v(t)
+    y la compara con el modelo lineal h(t) = 300·t del Apartado 3.
+    Localizamos el Max-Q imponiendo dq/dt = 0 en el ascenso.
+    """
+    #Trayectoria real (h_real) y modelo lineal (h_lineal)
+    h_real   = sp_trapecio_acumulado(t_vuelo, v_vuelo)
+    h_lineal = altitud_aprox(t_vuelo)
+
+    # 2. Presión dinámica con altitud real y con modelo lineal
+    P_real = np_interpolacion(h_atm, P_atm, h_real)
+    T_real = np_interpolacion(h_atm, T_atm, h_real)
+    q_real = 0.5 * GAMMA * P_real * (v_vuelo / np.sqrt(GAMMA * R * T_real)) ** 2
+
+    P_lin  = np_interpolacion(h_atm, P_atm, h_lineal)
+    T_lin  = np_interpolacion(h_atm, T_atm, h_lineal)
+    q_lin  = 0.5 * GAMMA * P_lin * (v_vuelo / np.sqrt(GAMMA * R * T_lin)) ** 2
+
+    # 3. Localización continua de Max-Q imponiendo dq/dt = 0 en [5, 25] s
+    dq_dt   = np_derivada(t_vuelo, q_real)
+    t_max_q = sp_bisection(lambda t: float(np_interpolacion(t_vuelo, dq_dt, t)), 5.0, 25.0)
+    q_max   = float(np_interpolacion(t_vuelo, q_real, t_max_q))
+    h_max_q = float(np_interpolacion(t_vuelo, h_real, t_max_q))
+
+    print(f"Apartado 7: Con altitud real integrada (Data Fusion), el pico Max-Q es de "
+          f"{q_max/1e3:.2f} kPa en t = {t_max_q:.3f} s (h = {h_max_q/1e3:.2f} km), "
+          f"frente a {np.max(q_lin)/1e3:.2f} kPa con el modelo lineal h = 300·t.")
+
+    return {
+        "titulo": "Apartado 7: Presión dinámica máxima (Max-Q)",
+        "xlabel": "Tiempo [s]",
+        "ylabel": "Presión dinámica [kPa]",
+        "curvas": [
+            (t_vuelo, q_real / 1e3, "-", "q(t) — Altitud real (Data Fusion)"),
+            (t_vuelo, q_lin / 1e3, "--", "q(t) — Modelo lineal h = 300·t"),
+            ([t_max_q], [q_max / 1e3], "r*", f"Max-Q = {q_max/1e3:.2f} kPa ({t_max_q:.2f} s)"),
+        ],
+        "barras": None,
+        "texto": f"Max-Q = {q_max/1e3:.2f} kPa\nt = {t_max_q:.2f} s | h = {h_max_q/1e3:.2f} km",
+        "t_max_q": t_max_q,
+    }
+
 
 # ============================================================
 # APARTADO 8: Calentamiento aerodinámico de la punta (temperatura de estancamiento)
