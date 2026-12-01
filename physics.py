@@ -72,6 +72,7 @@ def apartado1()
       "curvas": []
       "barras": (etiquetas, reacciones),
       "texto":  f"R1 = {reacciones[0]:.2f} N\nR2 = {reacciones[1]:.2f} N\nR3 = {reacciones[2]:.2f} N",
+
 # ============================================================
 # APARTADO 2: Calibración del motor (Regresión lineal)
 # ============================================================
