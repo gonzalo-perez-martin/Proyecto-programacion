@@ -435,3 +435,19 @@ def sp_simpson(f, a, b, n):
 
     x = np.linspace(a, b, n+1)          # Creamos los n+1 nodos equiespaciados
     return simpson(f(x), x=x)           # Evaluamos f en todos los nodos y aplicamos el Simpson de SciPy
+
+# ============================================================
+# APARTADO 7: Integral
+# ============================================================
+
+# --- 7.1 Implementación Scipy ---
+
+from scipy.integrate import cumulative_trapezoid
+
+def sp_trapecio_acumulado(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """
+    Calcula la integral acumulada ∫ y(x) dx mediante la regla del trapecio
+    usando SciPy (scipy.integrate.cumulative_trapezoid).
+    Devuelve un array del mismo tamaño que x empezando en 0.0 (initial=0.0).
+    """
+    return cumulative_trapezoid(y, x, initial=0.0)
