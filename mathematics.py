@@ -30,6 +30,7 @@ Contenido:
 
 # --- 1.1 Implementación propia ---
 import numpy as np
+import scipy as sp
 
 def my_gauss(A: np.ndarray, b: np.ndarray):
    
@@ -56,7 +57,7 @@ def my_gauss(A: np.ndarray, b: np.ndarray):
         x[i] = (y[i] - np.dot(U[i, i + 1:], x[i + 1:])) / U[i, i]           # y es el término independiente actual, U[i,i+1] los coeficientes que multiplican a las incógnitas que ya conocemos "x[i+1:]" 
         return backward(U, y, x, i - 1)                                     # U[i,i] es el coeficiente de la incógnita que queremos calcular, el return cambia de incógnita hasta que cumple la condición
 
-    U, y = forward(A, b, 0)
+    U, y = forward(A, b, 0)                                                 # Primero ejecutamos forward y después backward, siendo np.zeros donde guardaremos los reultados y n-1 donde emepzamos (la última incógnita)
     return backward(U, y, np.zeros(n), n - 1)
   
 def my_jacobi(A: np.array, b: np.array, tolerancia=1e-10, max_iter=100):
@@ -98,12 +99,12 @@ def my_gauss_seidel(A: np.ndarray, b: np.ndarray, tol=1e-10, max_iter=100):
 # --- 1.2 Implementación con NumPy ---
 
 def LU(A,b):
-    lu, piv = lu_factor(A)                         # lu_factor hace la factorización LU, lu almacena las matrices L y U y piv los intercambios de filas realizados
-    x = lu_solve((lu, piv), b)                     # Se resuelven los sistemas triangulares utilizando LU
+    lu, piv = sp.lu_factor(A)                         # lu_factor hace la factorización LU, lu almacena las matrices L y U y piv los intercambios de filas realizados
+    x = sp.lu_solve((lu, piv), b)                     # Se resuelven los sistemas triangulares utilizando LU
     return x
 
 def Gauss(A,b):
-    x = linalg.solve(A,b)
+    x = np.linalg.solve(A,b)
     return x
 
 # ============================================================
