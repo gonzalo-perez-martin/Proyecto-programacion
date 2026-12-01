@@ -45,7 +45,7 @@ v_vuelo = 800 * np.sin(np.pi * t_vuelo / 60) * np.exp(-0.02 * t_vuelo)
 
 
 # ============================================================
-# APARTADO 1: ...
+# APARTADO 1: Balance de masas (Sistema lineal)
 # ============================================================
 
 def apartado1()
@@ -73,7 +73,7 @@ def apartado1()
       "barras": (etiquetas, reacciones),
       "texto":  f"R1 = {reacciones[0]:.2f} N\nR2 = {reacciones[1]:.2f} N\nR3 = {reacciones[2]:.2f} N",
 # ============================================================
-# APARTADO 2: ...
+# APARTADO 2: Calibración del motor (Regresión lineal)
 # ============================================================
 
 Dados dos vectores voltaje_sensor y fuerza_real, estos ven representados en la gráfica como 5 puntos no alineados. Nuestra labor será hallar la recta de mínimos
