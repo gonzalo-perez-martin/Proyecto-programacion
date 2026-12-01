@@ -113,45 +113,48 @@ def Gauss(A,b):
     return x
 
 # ============================================================
-# APARTADO 2: Regresíon Lineal
+# APARTADO 2: Regresión Lineal
 # ============================================================
 
 # --- 2.1 Implementación propia ---
 
-Para hallar la recta de mejor ajuste (y = b0 + b1 * x), utilizaremos las fórmulas de la regresión lineal simple. Estas definen b1 y b0:
-->  b1 = sum[(vi - vm)(fi - fm)] / (vi - vm) ** 2
-->  b0 = ym - b1 * fm
-(donde vi es cada valor individual del voltaje, fi es cada valor individual de la fuerza, vm es el voltaje medio y fi es la fuerza media)
+# Recta de mejor ajuste f = b1·v + b0 por mínimos cuadrados (sumas centradas):
+#   b1 = sum[(vi - vm)(fi - fm)] / sum[(vi - vm)**2]
+#   b0 = fm - b1·vm
+# vi: cada voltaje, fi: cada fuerza, vm: voltaje medio, fm: fuerza media.
+# b1 [kN/V]: variación de la fuerza respecto al voltaje (sensibilidad del sensor).
+# b0 [kN]:   fuerza estimada cuando el voltaje es 0 (offset del sensor).
 
-def my_regresion(v: ndarray , f: ndarray):
-    v = array(v, dtype=float)
-    f = array(f, dtype=float)
+def my_regresion(v, f):
+    """Recta de mínimos cuadrados f = b1·v + b0 con sumas centradas.
+    Devuelve (b1, b0): pendiente y término independiente."""
+    v = np.array(v, dtype=float)
+    f = np.array(f, dtype=float)
 
     if v.ndim != 1 or f.ndim != 1 or len(v) != len(f):
-        raise ValueError("Los vectores deben ser unidimensionales")
+        raise ValueError("v y f deben ser vectores unidimensionales de la misma longitud")
     if len(v) < 2:
         raise ValueError("Se necesitan al menos dos puntos")
 
-    vm = v.mean()
-    fm = f.mean()
+    vm = v.mean()                              # voltaje medio
+    fm = f.mean()                              # fuerza media
 
-    den_b1 = ((v - vm) ** 2).sum()
-    if den_b1 == 0:
-        raise ValueError("Los valores de x deben ser distintos")
+    den_b1 = ((v - vm) ** 2).sum()             # sum((vi - vm)**2)
+    if abs(den_b1) < 1e-12:
+        raise ValueError("Los valores de v deben ser distintos")
 
-    b1 = ((v - vm) * (f - fm)).sum() / den_b1
-    b0 = fm - b1 * vm
-
+    b1 = ((v - vm) * (f - fm)).sum() / den_b1  # pendiente
+    b0 = fm - b1 * vm                          # término independiente
     return b1, b0
+
 
 # --- 2.2 Implementación con NumPy ---
 
-def np_regresion(x, y):
-    """Recta de mínimos cuadrados y = m·x + c con NumPy.
-    Devuelve (m, c)."""
-    m, c = np.polyfit(x, y, 1)      # 1 = grado del polinomio (recta)
-    return m, c
-
+def np_regresion(v, f):
+    """Recta de mínimos cuadrados con np.polyfit. Devuelve (b1, b0)."""
+    b1, b0 = np.polyfit(v, f, 1)               # 1 = grado del polinomio (recta)
+    return b1, b0
+  
 # ============================================================
 # APARTADO 3: Interpolación 1D
 # ============================================================
