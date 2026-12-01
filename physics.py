@@ -3,13 +3,16 @@ physics.py
 Modelos físicos y datos del cohete sonda AeroPy-I.
 
 Contenido:
-  Datos de partida
     Apartado 1: Balance de masas (Sistema lineal)
     Apartado 2: Calibración del motor (Regresión lineal)
     Apartado 3: Perfil atmosférico (Interpolación 1D)
     Apartado 4: Régimen transónico (Ecuación no lineal)
     Apartado 5: Acelerómetro virtual (Derivación numérica)
     Apartado 6: Altitud apogeo (Integración numérica) 
+OPCIONALES:
+    Apartado 7: Presión dinamica y Max-Q (Interpolación 1D, Derivación numérica y búsqueda de raíces) 
+    Apartado 8: Calentamiento aerodinámico de la punta (temperatura de estancamiento) 
+
 """
 import numpy as np
 from mathematics import *
@@ -46,31 +49,34 @@ v_vuelo = 800 * np.sin(np.pi * t_vuelo / 60) * np.exp(-0.02 * t_vuelo)
 # APARTADO 1: Balance de masas (Sistema lineal)
 # ============================================================
 
-def apartado1()
+def apartado1():
     """ 
     Determina la fuerza en cada uno de los apoyos del cohete antes del despegue,
     resolviendo el sistema lineal:
        matriz_estática*x = vector_cargas
     """
     reacciones = Gauss(matriz_estatica,vector_cargas)                    # Solucion principal (Numpy)
-    r_propia = my_Gauss(matriz_estatica.copy(),vector_cargas.copy())     # Comprobación: implementación propia
+    r_propia = my_gauss(matriz_estatica.copy(),vector_cargas.copy())     # Comprobación: implementación propia
     r_lu = LU(matriz_estatica,vector_cargas)                             # Comprobación: factorización LU (SciPy)
   
-    diff_propia = np.max(np.abs(r_propia-reacciones)
-    diff_lu = np.max(np.abs(r_lu-reacciones)
+    diff_propia = np.max(np.abs(r_propia-reacciones))
+    diff_lu = np.max(np.abs(r_lu-reacciones))
                      
     print(f"Apartado 1: Las reacciones en los apoyos son R1 = {reacciones[0]:.2f} N, "
           f"R2 = {reacciones[1]:.2f} N y R3 = {reacciones[2]:.2f} N. "
           f"Con my_Gauss la diferencia máxima es de {diff_propia:.2e} N y con LU de "
           f"{diff_lu:.2e} N, lo que confirma la exactitud de la solución.")
+    
+    etiquetas = ["R1", "R2", "R3"]          # nombres de las barras (apoyos)
+    
     return {
       "titulo": "Apartado 1: Balance de masas",
       "xlabel": "Apoyos de la plataforma",
       "ylabel": "Fuerza de reacción [N]",
-      "curvas": []
+      "curvas": [],
       "barras": (etiquetas, reacciones),
       "texto":  f"R1 = {reacciones[0]:.2f} N\nR2 = {reacciones[1]:.2f} N\nR3 = {reacciones[2]:.2f} N",
-
+    }
 # ============================================================
 # APARTADO 2: Calibración del motor (Regresión lineal)
 # ============================================================
@@ -175,27 +181,27 @@ def mach(t):
     return velocidad(t) / velocidad_sonido(t)
 
 
-def apartado4():
+def apartado4(mach_cr=MACH_CR):
     """Instante t_c en el que el cohete alcanza Mach 1.2 durante el ascenso,
     resolviendo M(t) - 1.2 = 0 con Newton y Bisección (propios y SciPy)."""
     mach_vuelo = mach(t_vuelo)
     i_max = np.argmax(mach_vuelo)
     t_mach_max = t_vuelo[i_max]                       # fin de la rama ascendente
-    if mach_vuelo[i_max] < MACH_CR:
-        raise ValueError(f"El cohete no alcanza Mach {MACH_CR} (máximo {mach_vuelo[i_max]:.2f}).")
+    if mach_vuelo[i_max] < mach_cr:
+        raise ValueError(f"El cohete no alcanza Mach {mach_cr} (máximo {mach_vuelo[i_max]:.2f}).")
 
-    f = lambda t: float(mach(t)) - MACH_CR            # ecuación a resolver: f(t) = 0
+    f = lambda t: float(mach(t)) - mach_cr            # ecuación a resolver: f(t) = 0
 
-    t_newton, _, it_newton = my_Newton(f, 10.0)                  # implementación propia
-    t_bisec,  _, it_bisec  = my_Bisection(f, 0.0, t_mach_max)    # implementación propia
-    t_sp_newton = sp_Newton(f, 10.0)                             # comprobación: SciPy
-    t_sp_bisec  = sp_Bisection(f, 0.0, t_mach_max)               # comprobación: SciPy
+    t_newton, _, it_newton = my_newton(f, 10.0)                  # implementación propia
+    t_bisec,  _, it_bisec  = my_bisection(f, 0.0, t_mach_max)    # implementación propia
+    t_sp_newton = sp_newton(f, 10.0)                             # comprobación: SciPy
+    t_sp_bisec  = sp_bisection(f, 0.0, t_mach_max)               # comprobación: SciPy
 
     t_c = t_newton
     h_c = altitud_aprox(t_c)                                     # altitud con h = 300·t
     diff = max(abs(t_newton - t_bisec), abs(t_newton - t_sp_newton), abs(t_newton - t_sp_bisec))
 
-    print(f"Apartado 4: El cohete alcanza Mach {MACH_CR} a los {t_c:.4f} s, a una altitud de "
+    print(f"Apartado 4: El cohete alcanza Mach {mach_cr} a los {t_c:.4f} s, a una altitud de "
           f"{h_c:.1f} m. Newton converge en {it_newton} iteraciones y Bisección en {it_bisec}; "
           f"la diferencia máxima con SciPy es de {diff:.2e} s, lo que confirma el resultado. "
           f"El Mach máximo es {mach_vuelo[i_max]:.3f} a los {t_mach_max:.2f} s.")
@@ -205,8 +211,8 @@ def apartado4():
         "xlabel": "Tiempo [s]",
         "ylabel": "Número de Mach [-]",
         "curvas": [(t_vuelo, mach_vuelo, "-", "M(t)"),
-                   (t_vuelo, np.full_like(t_vuelo, MACH_CR), "--", f"M = {MACH_CR}"),
-                   ([t_c], [MACH_CR], "o", f"t_c = {t_c:.2f} s")],
+                   (t_vuelo, np.full_like(t_vuelo, mach_cr), "--", f"M = {mach_cr}"),
+                   ([t_c], [mach_cr], "o", f"t_c = {t_c:.2f} s")],
         "barras": None,
         "texto": f"t_c = {t_c:.4f} s\nh_c = {h_c:.1f} m\nNewton: {it_newton} it.\nBisección: {it_bisec} it.",
     }
@@ -285,4 +291,51 @@ def apartado6():
         "curvas": [(t_vuelo, v_vuelo, "-", "v(t)")],
         "barras": None,
         "texto":  f"h total = {h_total:.2f} m",
+    }
+
+# ============================================================
+# APARTADO 7: Presión dinámica y Max-Q 
+# ============================================================
+
+
+# ============================================================
+# APARTADO 8: Calentamiento aerodinámico de la punta (temperatura de estancamiento)
+# ============================================================
+
+def temperatura_estancamiento(t):
+    """Temperatura de estancamiento en la punta del cohete [K]:
+    T0 = T·(1 + (gamma-1)/2·M²). Es la temperatura que alcanza el aire al frenarse
+    por completo contra la punta. Usa T(t) del apartado 3 y M(t) del apartado 4."""
+    return temperatura(t) * (1 + (GAMMA - 1) / 2 * mach(t) ** 2)
+
+
+def apartado8():
+    """Calentamiento aerodinámico: compara la temperatura del aire exterior con la de la
+    punta del cohete a lo largo del vuelo y localiza el instante de máximo calentamiento."""
+    T_aire  = temperatura(t_vuelo) - 273.15                  # aire exterior [°C]
+    T_punta = temperatura_estancamiento(t_vuelo) - 273.15    # punta del cohete [°C]
+
+    i_max   = np.argmax(T_punta)                             # instante de máximo calentamiento
+    t_max   = t_vuelo[i_max]
+    T_max   = T_punta[i_max]
+    T_fuera = T_aire[i_max]
+    M_max   = mach(t_max)
+
+    print(f"Apartado 8: La punta del cohete alcanza su temperatura máxima de {T_max:.1f} °C "
+          f"a los {t_max:.2f} s (Mach {M_max:.2f}), mientras el aire exterior está a "
+          f"{T_fuera:.1f} °C: el frenado del aire contra la punta la calienta "
+          f"{T_max - T_fuera:.1f} °C por encima del ambiente.")
+
+    return {
+        "titulo": "Apartado 8: Calentamiento aerodinámico de la punta",
+        "xlabel": "Tiempo [s]",
+        "ylabel": "Temperatura [°C]",
+        "curvas": [(t_vuelo, T_punta, "-", "Punta del cohete T₀(t)"),
+                   (t_vuelo, T_aire, "--", "Aire exterior T(t)"),
+                   ([t_max], [T_max], "o", f"Máximo: {T_max:.1f} °C")],
+        "barras": None,
+        "texto": (f"T punta máx = {T_max:.1f} °C\n"
+                  f"t = {t_max:.2f} s (M = {M_max:.2f})\n"
+                  f"T aire      = {T_fuera:.1f} °C\n"
+                  f"Diferencia  = {T_max - T_fuera:.1f} °C"),
     }
