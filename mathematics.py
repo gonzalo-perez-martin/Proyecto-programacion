@@ -27,15 +27,15 @@ Contenido:
       6.1 Implementación propia (my_trapecio, my_simpson)
       6.2 Implementación con NumPy / SciPy (np_trapecio, sp_simpson)
 """
-
+import numpy as np
+import scipy as sp
+from scipy.linalg import lu_factor, lu_solve
 
 # ============================================================
 # APARTADO 1: Resolución de sistemas lineales
 # ============================================================
 
 # --- 1.1 Implementación propia ---
-import numpy as np
-import scipy as sp
 
 def my_gauss(A: np.ndarray, b: np.ndarray):
    
@@ -104,8 +104,8 @@ def my_gauss_seidel(A: np.ndarray, b: np.ndarray, tol=1e-10, max_iter=100):
 # --- 1.2 Implementación con NumPy ---
 
 def LU(A,b):
-    lu, piv = sp.lu_factor(A)                         # lu_factor hace la factorización LU, lu almacena las matrices L y U y piv los intercambios de filas realizados
-    x = sp.lu_solve((lu, piv), b)                     # Se resuelven los sistemas triangulares utilizando LU
+    lu, piv = sp.linalg.lu_factor(A)                         # lu_factor hace la factorización LU, lu almacena las matrices L y U y piv los intercambios de filas realizados
+    x = sp.linalg.lu_solve((lu, piv), b)                     # Se resuelven los sistemas triangulares utilizando LU
     return x
 
 def Gauss(A,b):
@@ -215,7 +215,7 @@ def my_lagrange(x:np.ndarray, y:np.ndarray, k:np.ndarray): # Con x= coordenadas 
 
 # --- 3.2 Implementación con NumPy ---
 
-  def np_interpolacion(x, y, k):
+def np_interpolacion(x, y, k):
     """
     Calcula la interpolación 1D lineal a trozos usando la función de NumPy (np.interp).
     Si algún punto de x_eval supera los límites de x, mantiene constante el valor del extremo (clamping).
@@ -263,7 +263,7 @@ def my_newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
         return x_siguiente, dx, n_iter_siguiente  
         
     # Paso recursivo: volvemos a llamarnos con el nuevo valor x_siguiente
-    return my_Newton(f, x_siguiente, tol, max_iter, n_iter_siguiente)
+    return my_newton(f, x_siguiente, tol, max_iter, n_iter_siguiente)
 
 
 def my_bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
@@ -286,9 +286,9 @@ def my_bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
 
     # Paso recursivo: descartamos la mitad donde no hay cambio de signo
     if f(xm) * f(x2) > 0:
-        return my_Bisection(f, x1, xm, tol, max_iter, n_iter_siguiente)
+        return my_bisection(f, x1, xm, tol, max_iter, n_iter_siguiente)
     else:
-        return my_Bisection(f, xm, x2, tol, max_iter, n_iter_siguiente)
+        return my_bisection(f, xm, x2, tol, max_iter, n_iter_siguiente)
 
 
 # --- 4.2 Implementación con SciPy ---
@@ -332,7 +332,7 @@ def my_derivada(x, y):
     dx = x[1] - x[0]
     if abs(dx) < 1e-10:
         raise ValueError("El paso no puede ser 0, se usa para dividir en la derivada")
-    return [my_D_avanzada(y, dx)] + my_D_centrada(y, dx) + [my_D_retrasada(y, dx)]
+    return [my_d_avanzada(y, dx)] + my_d_centrada(y, dx) + [my_d_retrasada(y, dx)]
 
 # --- 5.2 Implementación con NumPy ---
 
@@ -435,19 +435,3 @@ def sp_simpson(f, a, b, n):
 
     x = np.linspace(a, b, n+1)          # Creamos los n+1 nodos equiespaciados
     return simpson(f(x), x=x)           # Evaluamos f en todos los nodos y aplicamos el Simpson de SciPy
-
-
-# ============================================================
-# APARTADO 7: Integral
-# ============================================================
-
-# --- 6.1 Implementación Scipy ---
-from scipy.integrate import cumulative_trapezoid
-
-def sp_trapecio_acumulado(x: np.ndarray, y: np.ndarray) -> np.ndarray:
-    """
-    Calcula la integral acumulada ∫ y(x) dx mediante la regla del trapecio
-    usando SciPy (scipy.integrate.cumulative_trapezoid).
-    Devuelve un array del mismo tamaño que x empezando en 0.0 (initial=0.0).
-    """
-    return cumulative_trapezoid(y, x, initial=0.0)
