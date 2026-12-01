@@ -108,7 +108,7 @@ def Gauss(A,b):
     return x
 
 # ============================================================
-# APARTADO 2: ...
+# APARTADO 2: Regresíon Lineal
 # ============================================================
 
 # --- 2.1 Implementación propia ---
@@ -143,7 +143,7 @@ def my_regression(v: ndarray , f: ndarray):
 
 
 # ============================================================
-# APARTADO 3: ...
+# APARTADO 3: Interpolación 1D
 # ============================================================
 
 # --- 3.1 Implementación propia ---
@@ -205,7 +205,7 @@ def my_lagrange(x:np.ndarray, y:np.ndarray, k:np.ndarray): # Con x= coordenadas 
 
 
 # ============================================================
-# APARTADO 4: ...
+# APARTADO 4: Ecuación No lineal
 # ============================================================
 
 # --- 4.1 Implementación propia ---
