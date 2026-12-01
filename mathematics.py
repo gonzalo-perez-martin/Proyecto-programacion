@@ -33,29 +33,28 @@ import numpy as np
 
 def my_gauss(A: np.ndarray, b: np.ndarray):
    
-    n = len(b)
-
-    def forward(M, y, k):
-        if k >= n - 1:
+    n = len(b)                                                        # n es el número de incógnitas
+                                                                      # Esta función se encarga de la eliminación hacia delante, M es la matriz que vamos transformando,
+    def forward(M, y, k):                                             # y el vector de términos independientes que transformamos, k la fila y columna en la que trabajamos
+        if k >= n - 1:                                                # Esta condición marca que al llegar a la última fila pare
             return M, y
        
-        pivote = k + np.argmax(np.abs(M[k:, k]))
-        if pivote != k:
-            M[[k, pivote]] = M[[pivote, k]]
+        pivote = k + np.argmax(np.abs(M[k:, k]))                      # M[k:,k] selecciona elementos de la columna k desde la fila k hasta el final, se busca el mayor elemento y su posición, sumamos k para obtener la posición real, no la de python
+        if pivote != k:                                               # Se hace un intercambio de filas, poniendo la fila con mayor abs en k, comprobando si el pivote y k están en la misma posición
+            M[[k, pivote]] = M[[pivote, k]]                           # También se intercambia y porque cada fila de M tiene asociado un valor de y
             y[[k, pivote]] = y[[pivote, k]]
 
+        factor = M[k + 1:, k] / M[k, k]                              # Se calculan los factores necesarios para eliminar los elementos debajo del pivote 
+        M[k + 1:, k:] -= factor[:, None] * M[k, k:]                  # Restamos las filas para obtener la matriz triangular superior Fi <- Fi - mik*Fk
+        y[k + 1:] -= factor * y[k]                                   # IMPORTANTE: se usa "factor[:, None]" porque necesitamos convertir el vector de factores en una columna para que NumPy pueda multiplicarlo correctamente
+        return forward(M, y, k + 1)                                  # Una vez se termina una columna se pasa a la siguiente, hasta cumplir "if k >= n - 1:"
 
-        factors = M[k + 1:, k] / M[k, k]
-        M[k + 1:, k:] -= factors[:, None] * M[k, k:]
-        y[k + 1:] -= factors * y[k]
-        return forward(M, y, k + 1)
-
-    def backward(U, y, x, i):
-        if i < 0:
-            return x
-        # Sustitución regresiva con producto escalar
-        x[i] = (y[i] - np.dot(U[i, i + 1:], x[i + 1:])) / U[i, i]
-        return backward(U, y, x, i - 1)
+    def backward(U, y, x, i):                                                # U es la matriz triangular superior, y el vector transformado, x donde guardaremos las soluciones e i la incógnita en la que trabajamos
+        if i < 0:                                                            # Si i < 0 significa que ya calculamos todas las incógnitas
+            return x      
+                                                                            # Aplica la fórmula de sustitución regresiva,
+        x[i] = (y[i] - np.dot(U[i, i + 1:], x[i + 1:])) / U[i, i]           # y es el término independiente actual, U[i,i+1] los coeficientes que multiplican a las incógnitas que ya conocemos "x[i+1:]" 
+        return backward(U, y, x, i - 1)                                     # U[i,i] es el coeficiente de la incógnita que queremos calcular, el return cambia de incógnita hasta que cumple la condición
 
     U, y = forward(A, b, 0)
     return backward(U, y, np.zeros(n), n - 1)
