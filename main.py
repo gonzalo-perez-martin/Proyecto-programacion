@@ -4,7 +4,7 @@ Punto de entrada del dashboard de telemetría AeroPy-I.
 Ejecuta los 6 apartados (resultados por terminal) y lanza la interfaz gráfica.
 """
 from physics import (apartado1, apartado2, apartado3,
-                     apartado4, apartado5, apartado6)
+                     apartado4, apartado5, apartado6, apartado8)
 from gui import lanzar_dashboard
 
 
@@ -21,10 +21,11 @@ def main():
         4: apartado4(),     # Instante crítico tc
         5: apartado5(),     # Aceleración a(t)
         6: apartado6(),     # Altitud total
+        8: apartado8(),     # Calentamiento aerodinámico de la punta
     }
 
-    # 2. Lanzar la ventana interactiva con los resultados
-    lanzar_dashboard(resultados)
+    # 2. Lanzar la ventana interactiva; el Slider recalcula el apartado 4 con apartado4(mach)
+    lanzar_dashboard(resultados, apartado4)
 
 
 if __name__ == "__main__":
