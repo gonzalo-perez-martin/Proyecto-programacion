@@ -6,7 +6,8 @@ Requisitos de la guía:
   - UNA sola ventana interactiva con matplotlib.widgets
   - Panel izquierdo con RadioButtons para elegir el apartado
   - Un Slider que controla un parámetro físico (Mach crítico del apartado 4, entre 0.8 y 2.5)
-    (+ un Slider de tiempo extra que recorre la curva en los apartados 3, 4, 6 y 8)
+    (+ un Slider de tiempo extra que recorre la curva en los apartados 3, 4, 6, 7 y 8,
+       y un botón "Ir a Max-Q" en el apartado 7)
   - El resultado numérico de cada apartado se muestra sobre la figura (ax.text) y se actualiza
 
 Cada apartado de physics.py devuelve un diccionario con lo necesario para dibujarlo:
@@ -71,7 +72,7 @@ POS_GRAFICA_NORMAL = [0.255, 0.07, 0.725, 0.83]   # Sin slider: ocupa casi toda 
 POS_GRAFICA_AP4    = [0.255, 0.22, 0.725, 0.68]   # Con dos sliders (Mach + tiempo)
 POS_GRAFICA_CURSOR = [0.255, 0.16, 0.725, 0.74]   # Con un slider (solo tiempo)
 
-APARTADOS_CURSOR = (3, 4, 6, 8)   # Apartados con slider de tiempo para recorrer la curva
+APARTADOS_CURSOR = (3, 4, 6, 7, 8)   # Apartados con slider de tiempo para recorrer la curva
 PENDIENTE_H = 300.0               # Hipótesis del enunciado (apartado 3): h(t) = 300·t [m]
 
 
@@ -140,6 +141,12 @@ def _texto_cursor(numero, t, y, x_curva, y_curva, curvas):
     if numero == 6:                                       # Velocidad v(t) y altitud acumulada
         h = _integral_hasta(x_curva, y_curva, t)
         return f"t = {t:5.1f} s\nv = {y:6.1f} m/s\nh = {h:8.1f} m"
+    if numero == 7:                                       # Presión dinámica q(t)
+        texto = f"t = {t:5.1f} s\nq = {y:6.2f} kPa\n{100 * y / np.max(y_curva):5.1f} % de Max-Q"
+        if len(curvas) > 1 and len(np.atleast_1d(curvas[1][0])) > 1:
+            q_lin = float(np.interp(t, np.asarray(curvas[1][0], float), np.asarray(curvas[1][1], float)))
+            texto += f"\nLineal = {q_lin:6.2f} kPa"
+        return texto
     if numero == 8 and len(curvas) > 1:                   # Temperatura de la punta y del aire
         T_aire = float(np.interp(t, np.asarray(curvas[1][0], float), np.asarray(curvas[1][1], float)))
         return (f"t = {t:5.1f} s\nPunta = {y:6.1f} °C\nAire  = {T_aire:6.1f} °C\n"
@@ -185,7 +192,7 @@ def _dibujar_cursor(ax, numero, curvas, t_cursor):
 def dibujar(ax, ax_info, datos, numero, mach_slider=None, t_cursor=None):
     """Dibuja en el eje principal el apartado y su resultado numérico en la caja de telemetría.
       - mach_slider: valor del Slider de Mach crítico (apartado 4) -> bola en el cruce t_c
-      - t_cursor:    valor del Slider de tiempo (apartados 3, 4, 6 y 8) -> cursor que recorre la curva"""
+      - t_cursor:    valor del Slider de tiempo (apartados 3, 4, 6, 7 y 8) -> cursor que recorre la curva"""
     ax.clear()
     curvas = list(datos.get("curvas", []))
     if mach_slider is not None:                           # Apartado 4: la bola la pone la GUI
@@ -275,6 +282,7 @@ def lanzar_dashboard(resultados, recalcular_apartado4):
     ax_slider    = fig.add_axes([0.30, 0.105, 0.50, 0.03])   # Slider de Mach crítico
     ax_tiempo    = fig.add_axes([0.30, 0.050, 0.50, 0.03])   # Slider de tiempo (cursor)
     ax_boton     = fig.add_axes([0.86, 0.095, 0.12, 0.05])   # Botón volver a Mach 1.2
+    ax_boton_q   = fig.add_axes([0.86, 0.040, 0.12, 0.05])   # Botón ir a Max-Q (apartado 7)
 
     dibujar_logo_vectorial(ax_logo)
 
@@ -306,7 +314,7 @@ def lanzar_dashboard(resultados, recalcular_apartado4):
     slider.valtext.set_color(ACERO)
     slider.valtext.set_family("monospace")
 
-    # --- Slider de tiempo: recorre la curva (visible en los apartados 3, 4, 6 y 8) ---
+    # --- Slider de tiempo: recorre la curva (visible en los apartados 3, 4, 6, 7 y 8) ---
     tiempos = [np.asarray(resultados[k]["curvas"][0][0], float)
                for k in APARTADOS_CURSOR if k in resultados and resultados[k].get("curvas")]
     t_curva = np.concatenate(tiempos)
@@ -325,6 +333,13 @@ def lanzar_dashboard(resultados, recalcular_apartado4):
     for lado in ax_boton.spines.values():
         lado.set_color(BORDE)
 
+    # --- Botón para saltar al instante de Max-Q (solo visible en el apartado 7) ---
+    boton_q = Button(ax_boton_q, "★  Ir a Max-Q", color=BG_PANEL, hovercolor=BORDE)
+    boton_q.label.set_color(TEXTO_PRI)
+    boton_q.label.set_fontsize(9)
+    for lado in ax_boton_q.spines.values():
+        lado.set_color(BORDE)
+
     estado = {"apartado": numeros[0]}
 
     def mostrar(numero):
@@ -332,8 +347,9 @@ def lanzar_dashboard(resultados, recalcular_apartado4):
         estado["apartado"] = numero
         es_ap4 = (numero == 4)
         con_cursor = numero in APARTADOS_CURSOR
+        es_ap7 = (numero == 7)
         for ax_w, widget, visible in ((ax_slider, slider, es_ap4), (ax_boton, boton, es_ap4),
-                                      (ax_tiempo, slider_t, con_cursor)):
+                                      (ax_tiempo, slider_t, con_cursor), (ax_boton_q, boton_q, es_ap7)):
             ax_w.set_visible(visible)
             widget.set_active(visible)
         if es_ap4:
@@ -362,11 +378,22 @@ def lanzar_dashboard(resultados, recalcular_apartado4):
     def al_pulsar_boton(evento):
         slider.set_val(MACH_DEFECTO)                         # Vuelve a 1.2 (y recalcula)
 
+    def al_pulsar_max_q(evento):
+        """Lleva el cursor de tiempo al instante de Max-Q del apartado 7."""
+        datos = resultados[7]
+        if "t_max_q" in datos:                               # instante calculado en physics.py
+            t_q = float(datos["t_max_q"])
+        else:                                                # si no, el máximo de la curva q(t)
+            x, y = (np.asarray(c, float) for c in datos["curvas"][0][:2])
+            t_q = float(x[np.argmax(y)])
+        slider_t.set_val(t_q)
+
     radio.on_clicked(al_elegir_apartado)
     slider.on_changed(al_mover_slider)
     slider_t.on_changed(al_mover_tiempo)
     boton.on_clicked(al_pulsar_boton)
+    boton_q.on_clicked(al_pulsar_max_q)
 
-    fig.widgets = (radio, slider, boton, slider_t)                     # Guardamos los widgets para que no se borren
+    fig.widgets = (radio, slider, boton, slider_t, boton_q)                     # Guardamos los widgets para que no se borren
     mostrar(numeros[0])                                      # Vista inicial: apartado 1
     plt.show()
