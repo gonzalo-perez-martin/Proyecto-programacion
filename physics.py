@@ -14,9 +14,8 @@ Contenido:
 import numpy as np
 from mathematics import *
 
-
 # ============================================================
-# DATOS DE PARTIDA
+# DATOS DE PARTIDA 
 # ============================================================
 
 # 1. Calibración del sensor principal de empuje (Voltaje [V] vs Fuerza [kN])
@@ -41,7 +40,6 @@ P_atm = np.array([101325, 79501, 61660, 47217, 35651, 26499, 19399, 14170])
 t_vuelo = np.linspace(0, 60, 1200)      # Muestreo a 20 Hz
 # (Perfil simulado de velocidad de un cohete)
 v_vuelo = 800 * np.sin(np.pi * t_vuelo / 60) * np.exp(-0.02 * t_vuelo)
-
 
 
 # ============================================================
@@ -143,7 +141,7 @@ print(f"Recta de ajuste: y = {m}x + {c}")
 # ============================================================
 
 def altitud_aprox(t):
-    """Altitud aproximada del cohete h(t) = 300·t [m] (hipótesis del enunciado)."""
+    """Altitud aproximada del cohete h(t) = 300·t [m]."""
     return 300.0 * t
 
 
@@ -195,9 +193,6 @@ GAMMA = 1.4      # [-]
 R = 287.0        # [J/(kg·K)]
 MACH_CR = 1.2    # [-]
 
-# Altitud del cohete integrando la velocidad (trapecio acumulado) [m]
-h_vuelo = cumulative_trapezoid(v_vuelo, t_vuelo, initial=0)
-
 
 def velocidad(t):
     """Velocidad del cohete v(t) [m/s]."""
@@ -205,9 +200,8 @@ def velocidad(t):
 
 
 def temperatura(t):
-    """Temperatura T(t) [K]: altitud h(t) de la telemetría → interpolación en la atmósfera estándar."""
-    h = np.interp(t, t_vuelo, h_vuelo)
-    return np.interp(h, h_atm, T_atm)
+    """Temperatura T(t) [K] con la altitud del apartado 3, h(t) = 300·t."""
+    return np.interp(altitud_aprox(t), h_atm, T_atm)
 
 
 def velocidad_sonido(t):
@@ -224,7 +218,7 @@ def apartado4():
     """Instante t_c en el que el cohete alcanza Mach 1.2 durante el ascenso,
     resolviendo M(t) - 1.2 = 0 con Newton y Bisección (propios y SciPy)."""
     mach_vuelo = mach(t_vuelo)
-    i_max = np.argmax(mach_vuelo) 
+    i_max = np.argmax(mach_vuelo)
     t_mach_max = t_vuelo[i_max]                       # fin de la rama ascendente
     if mach_vuelo[i_max] < MACH_CR:
         raise ValueError(f"El cohete no alcanza Mach {MACH_CR} (máximo {mach_vuelo[i_max]:.2f}).")
@@ -237,7 +231,7 @@ def apartado4():
     t_sp_bisec  = sp_Bisection(f, 0.0, t_mach_max)               # comprobación: SciPy
 
     t_c = t_newton
-    h_c = np.interp(t_c, t_vuelo, h_vuelo)
+    h_c = altitud_aprox(t_c)                                     # altitud con h = 300·t
     diff = max(abs(t_newton - t_bisec), abs(t_newton - t_sp_newton), abs(t_newton - t_sp_bisec))
 
     print(f"Apartado 4: El cohete alcanza Mach {MACH_CR} a los {t_c:.4f} s, a una altitud de "
@@ -255,6 +249,7 @@ def apartado4():
         "barras": None,
         "texto": f"t_c = {t_c:.4f} s\nh_c = {h_c:.1f} m\nNewton: {it_newton} it.\nBisección: {it_bisec} it.",
     }
+
 # ============================================================
 # APARTADO 5: Acelerómetro Virtual (Derivación Numérica)
 # ============================================================
