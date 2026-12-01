@@ -82,14 +82,14 @@ def my_gauss_seidel(A: np.ndarray, b: np.ndarray, tol=1e-10, max_iter=100):
 
     n = len(b)
 
-    L = np.tril(A)
-    U = np.triu(A, k=1)
+    L = np.tril(A)                                                          # L es la matriz triangular inferior contando la diagonal principal
+    U = np.triu(A, k=1)                                                     # U es la matriz triangular superior sin contar la diagonal          "L*x = b - U*x
 
-    def sustituir(c, xn, i):
-        if i >= n:
+    def sustituir(c, xn, i):                                                # Resuelve un sistema triangular inferior mediante sustitución hacia delante
+        if i >= n:                                                          # c es el vector de términos independientes, xn donde guardamos los resultados e i la incógnita que estamos calculando, la condición indica que ya calculamos todas las incógnitas
             return xn
-       
-        xn[i] = (c[i] - np.dot(L[i, :i], xn[:i])) / L[i, i]
+                                                                           # Se aplica la fórmula matematica de sustitución hacia delante, donde c es el término independiente, L[i, :i] los elementos de la fila actual antes de la diagonal
+        xn[i] = (c[i] - np.dot(L[i, :i], xn[:i])) / L[i, i]                # xn[:i] las incógnitas que ya hemos calculado y L[i,i] el elemento de la diagonal
         return sustituir(c, xn, i + 1)
 
     def iterar(x, xn, k):
