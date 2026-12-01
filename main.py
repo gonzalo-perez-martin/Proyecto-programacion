@@ -13,7 +13,7 @@ def main():
     print("  DASHBOARD DE TELEMETRÍA - COHETE SONDA AeroPy-I")
     print("=" * 60)
 
-    # 1. Resolver los 6 apartados (cada uno imprime su interpretación)
+    # 1. Resolver los 8 apartados (cada uno imprime su interpretación)
     resultados = {
         1: apartado1(),     # Reacciones en los apoyos
         2: apartado2(),     # Recta de calibración (m, c)
