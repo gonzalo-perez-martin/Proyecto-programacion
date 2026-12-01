@@ -90,14 +90,14 @@ def my_gauss_seidel(A: np.ndarray, b: np.ndarray, tol=1e-10, max_iter=100):
             return xn
                                                                            # Se aplica la fórmula matematica de sustitución hacia delante, donde c es el término independiente, L[i, :i] los elementos de la fila actual antes de la diagonal
         xn[i] = (c[i] - np.dot(L[i, :i], xn[:i])) / L[i, i]                # xn[:i] las incógnitas que ya hemos calculado y L[i,i] el elemento de la diagonal
-        return sustituir(c, xn, i + 1)
+        return sustituir(c, xn, i + 1)                                     # Una vez calculada una incógnita, pasamos a la siguiente
 
-    def iterar(x, xn, k):
-        if np.linalg.norm(xn - x) <= tol or k >= max_iter:
+    def iterar(x, xn, k):                                                  # x es la aproximación actual, xn la actual y k el número de iteraciones
+        if np.linalg.norm(xn - x) <= tol or k >= max_iter:                 # Primero se calcula la distancia entre x y xn si es menor que la tolerancia, hemos convergido y si no se han sobrepasado el máximo de iteraciones
             return xn
-        c = b - np.dot(U, xn)
-        x_sig = sustituir(c, np.zeros(n), 0)
-        return iterar(xn, x_sig, k + 1)
+        c = b - np.dot(U, xn)                                              # Esta operación se trata de Lx = b - Ux
+        x_sig = sustituir(c, np.zeros(n), 0)                               # Se busca una nueva aproximación de las incógnitas
+        return iterar(xn, x_sig, k + 1)                                    # Se sigue hasta que la condición se cumpla (se resuelvan todas las icógnitas)
 
     return iterar(np.zeros(n), np.ones(n), 0)
 
