@@ -62,16 +62,16 @@ def my_gauss(A: np.ndarray, b: np.ndarray):
   
 def my_jacobi(A: np.array, b: np.array, tolerancia=1e-10, max_iter=100):
     n = len(b)
-    D = np.diag(A)
-    R = A - np.diag(D)
+    D = np.diag(A)                                                                      # D es la matriz diagonal que contiene los elementos de la diafonal principal de A
+    R = A - np.diag(D)                                                                  # R es la matriz con el resto de elementos
 
-    def iterar(x_2, x_1, k):
-        if np.linalg.norm(x_1 - x_2) <= tolerancia or k >= max_iter:
+    def iterar(x_2, x_1, k):                                                            # x_2 es la aproximación anterior, x_1 es la actual y k el número de iteración
+        if np.linalg.norm(x_1 - x_2) <= tolerancia or k >= max_iter:                    # Primero se calcula la distancia entre x_1 y x_2 si es menor que la tolerancia, hemos convergido y si no se han sobrepasado el máximo de iteraciones
             return x_1
-        siguiente_x = (b - np.dot(R, x_1)) / D
-        return iterar(x_1, siguiente_x, k + 1)
+        siguiente_x = (b - np.dot(R, x_1)) / D                                          # Se aplica la fórmula fundamental de Jacobi
+        return iterar(x_1, siguiente_x, k + 1)                                          # Sigue iterando hasta que se cumpla la condición de parada
 
-    return iterar(np.zeros(n), np.ones(n), 0)
+    return iterar(np.zeros(n), np.ones(n), 0)                                          # Aqui empieza el proceso de iteración
 
 def my_gauss_seidel(A: np.ndarray, b: np.ndarray, tol=1e-10, max_iter=100):
 
