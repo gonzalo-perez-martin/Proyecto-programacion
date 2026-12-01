@@ -212,7 +212,17 @@ def my_lagrange(x:np.ndarray, y:np.ndarray, k:np.ndarray): # Con x= coordenadas 
 
 # --- 3.2 Implementación con NumPy ---
 
+  def np_interpolacion(x, y, k):
+    """
+    Calcula la interpolación 1D lineal a trozos usando la función de NumPy (np.interp).
+    Si algún punto de x_eval supera los límites de x, mantiene constante el valor del extremo (clamping).
 
+    Parámetros:
+                x: array con las abscisas de los nodos dados (en orden creciente).
+                y: array con las imágenes de las abcisas de los nodos.
+                k: punto o array de puntos donde se desea evaluar la interpolación.
+    """
+    return np.interp(k, x, y)      #Evaluamos el valor del polinomio interpolador sobre un punto k cualquiera
 
 # ============================================================
 # APARTADO 4: Ecuación No lineal
