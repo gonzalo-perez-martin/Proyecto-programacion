@@ -141,6 +141,11 @@ def my_regression(v: ndarray , f: ndarray):
 
 # --- 2.2 Implementación con NumPy ---
 
+def np_regresion(x, y):
+    """Recta de mínimos cuadrados y = m·x + c con NumPy.
+    Devuelve (m, c)."""
+    m, c = np.polyfit(x, y, 1)      # 1 = grado del polinomio (recta)
+    return m, c
 
 # ============================================================
 # APARTADO 3: Interpolación 1D
