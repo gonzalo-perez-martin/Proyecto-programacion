@@ -4,7 +4,7 @@ Funciones matemáticas utilizadas en el proyecto AeroPy-I.
 
 Contenido:
   Apartado 1: Resolución de sistemas lineales
-      1.1 Implementacion propia (my_Gauss, my_Jacobi, my_Gauss_Seidel)
+      1.1 Implementacion propia (my_gauss, my_jacobi, my_gauss_seidel)
       1.2 Implementacion con Numpy (LU, Gauss)
       
   Apartado 2: Regresíon Lineal
@@ -16,11 +16,11 @@ Contenido:
       3.2 Implementación con Numpy (np.interp)
  
   Apartado 4: Ecuación No lineal
-      4.1 Implementación propia (my_Newton, my_Bisection)
-      4.2 Implementación con Numpy/ Scipy (sp_Newton, sp_Bisection)
+      4.1 Implementación propia (my_newton, my_bisection)
+      4.2 Implementación con Numpy/ Scipy (sp_newton, sp_bisection)
  
   Apartado 5: Derivación Numérica
-      5.1 Implementacion propia (my_D.retrasada, my_D.centrada, my_D.avanzada)
+      5.1 Implementacion propia (my_d.retrasada, my_d.centrada, my_d.avanzada)
       5.2 Implementacion con Numpy (np.gradient)
   
   Apartado 6: Integración numérica
@@ -227,7 +227,7 @@ def derivada_centrada_función(f, x, h=1e-7):
     """
     return (f(x + h) - f(x - h)) / (2 * h)
 
-def my_Newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
+def my_newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
     """
     Calcula la raíz de f(x) = 0 mediante Newton-Raphson recursivo,
     utilizando derivación numérica interna (sin bucles ni numpy).
@@ -253,7 +253,7 @@ def my_Newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
     return my_Newton(f, x_siguiente, tol, max_iter, n_iter_siguiente)
 
 
-def my_Bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
+def my_bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
     """
     Calcula la raíz de f(x) = 0 en el intervalo [x1, x2] mediante el método
     de Bisección recursivo (sin bucles ni numpy).
@@ -282,12 +282,12 @@ def my_Bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
 
 from scipy.optimize import newton, bisect
 
-def sp_Newton(f, x0, tol=1e-10, max_iter=100):
+def sp_newton(f, x0, tol=1e-10, max_iter=100):
     """Newton de SciPy (sin derivada analítica → usa el método de la secante)."""
     return newton(f, x0=x0, tol=tol, maxiter=max_iter)
 
 
-def sp_Bisection(f, x1, x2, tol=1e-10, max_iter=100):
+def sp_bisection(f, x1, x2, tol=1e-10, max_iter=100):
     """Bisección de SciPy."""
     return bisect(f, a=x1, b=x2, xtol=tol, maxiter=max_iter)
 
@@ -297,17 +297,17 @@ def sp_Bisection(f, x1, x2, tol=1e-10, max_iter=100):
 
 # --- 5.1 Implementación propia ---
 
-def my_D_avanzada(y, dx):
+def my_d_avanzada(y, dx):
    
     """Derivada en el PRIMER punto. Diferencia avanzada de 3 puntos, O(dx²) --- ERROR CUADRATICO."""
     return (-3 * y[0] + 4 * y[1] - y[2]) / (2 * dx)
 
-def my_D_centrada(y, dx):
+def my_d_centrada(y, dx):
     
     """Derivada en el PUNTO INTERIOR. Diferencia centrada de 3 puntos, O(dx²) --- ERROR CUADRATICO."""
     return list(map(lambda i: (y[i+1] - y[i-1]) / (2 * dx), range(1, len(y)-1)))
 
-def my_D_retrasada(y, dx):
+def my_d_retrasada(y, dx):
     
     """Derivada en el ÚLTIMO punto. Diferencia retrasada de 3 puntos, O(dx²) --- ERROR CUADRATICO."""
     return (y[-3] - 4 * y[-2] + 3 * y[-1]) / (2 * dx)
