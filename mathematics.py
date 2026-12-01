@@ -6,18 +6,23 @@ Contenido:
   Apartado 1: Resolución de sistemas lineales
       1.1 Implementacion propia (my_Gauss, my_Jacobi, my_Gauss_Seidel)
       1.2 Implementacion con Numpy (LU, Gauss)
+      
   Apartado 2: Regresíon Lineal
       2.1 Implementación propia (my_regresion)
       2.2 Implementación con Numpy (np.polyfit)
+      
   Apartado 3: Interpolación 1D
       3.1 Implementación propia (my_vandermonde, my_lagrange)
       3.2 Implementación con Numpy (np.interp)
+ 
   Apartado 4: Ecuación No lineal
       4.1 Implementación propia (my_Newton, my_Bisection)
       4.2 Implementación con Numpy/ Scipy (sp_Newton, sp_Bisection)
+ 
   Apartado 5: Derivación Numérica
       5.1 Implementacion propia (my_D.retrasada, my_D.centrada, my_D.avanzada)
       5.2 Implementacion con Numpy (np.gradient)
+  
   Apartado 6: Integración numérica
       6.1 Implementación propia (my_trapecio, my_simpson)
       6.2 Implementación con NumPy / SciPy (np_trapecio, sp_simpson)
@@ -118,7 +123,7 @@ Para hallar la recta de mejor ajuste (y = b0 + b1 * x), utilizaremos las fórmul
 ->  b0 = ym - b1 * fm
 (donde vi es cada valor individual del voltaje, fi es cada valor individual de la fuerza, vm es el voltaje medio y fi es la fuerza media)
 
-def my_regression(v: ndarray , f: ndarray):
+def my_regresion(v: ndarray , f: ndarray):
     v = array(v, dtype=float)
     f = array(f, dtype=float)
 
