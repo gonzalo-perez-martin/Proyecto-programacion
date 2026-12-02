@@ -62,8 +62,8 @@ def apartado1():
     diff_propia = np.max(np.abs(r_propia-reacciones))
     diff_lu = np.max(np.abs(r_lu-reacciones))
                      
-    print(f"Apartado 1: Las reacciones en los apoyos son R1 = {reacciones[0]:.2f} N, "
-          f"R2 = {reacciones[1]:.2f} N y R3 = {reacciones[2]:.2f} N. "
+    print(f"Apartado 1: Las reacciones en los apoyos son Soporte 1 = {reacciones[0]:.2f} N, "
+          f"Soporte 1 = {reacciones[1]:.2f} N y Soporte 1 = {reacciones[2]:.2f} N. "
           f"Con my_Gauss la diferencia máxima es de {diff_propia:.2e} N y con LU de "
           f"{diff_lu:.2e} N, lo que confirma la exactitud de la solución.")
     
