@@ -67,7 +67,7 @@ def apartado1():
           f"Con my_Gauss la diferencia máxima es de {diff_propia:.2e} N y con LU de "
           f"{diff_lu:.2e} N, lo que confirma la exactitud de la solución.")
     
-    etiquetas = ["R1", "R2", "R3"]          # nombres de las barras (apoyos)
+    etiquetas = ["Soporte 1", "Soporte 2", "Soporte 3"]          # nombres de las barras (apoyos)
     
     return {
       "titulo": "Apartado 1: Balance de masas",
