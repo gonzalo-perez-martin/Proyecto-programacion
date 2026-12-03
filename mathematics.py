@@ -38,7 +38,8 @@ from scipy.linalg import lu_factor, lu_solve
 # --- 1.1 Implementación propia ---
 
 def my_gauss(A: np.ndarray, b: np.ndarray):
-   
+    A = np.array(A, dtype=float, copy=True)
+    b = np.array(b, dtype=float, copy=True)
     n = len(b)                                                        # n es el número de incógnitas
                                                                       # Esta función se encarga de la eliminación hacia delante, M es la matriz que vamos transformando,
     def forward(M, y, k):                                             # y el vector de términos independientes que transformamos, k la fila y columna en la que trabajamos
