@@ -241,7 +241,7 @@ def derivada_centrada_función(f, x, h=1e-7):
     """
     return (f(x + h) - f(x - h)) / (2 * h)
 
-def my_newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
+def my_newton(f, x0, tol=1e-12, max_iter=100, n_iter=0):
     """
     Calcula la raíz de f(x) = 0 mediante Newton-Raphson recursivo,
     utilizando derivación numérica interna (sin bucles ni numpy).
@@ -267,7 +267,7 @@ def my_newton(f, x0, tol=1e-10, max_iter=100, n_iter=0):
     return my_newton(f, x_siguiente, tol, max_iter, n_iter_siguiente)
 
 
-def my_bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
+def my_bisection(f, x1, x2, tol=1e-12, max_iter=100, n_iter=0):
     """
     Calcula la raíz de f(x) = 0 en el intervalo [x1, x2] mediante el método
     de Bisección recursivo (sin bucles ni numpy).
@@ -296,12 +296,12 @@ def my_bisection(f, x1, x2, tol=1e-10, max_iter=100, n_iter=0):
 
 from scipy.optimize import newton, bisect
 
-def sp_newton(f, x0, tol=1e-10, max_iter=100):
+def sp_newton(f, x0, tol=1e-12, max_iter=100):
     """Newton de SciPy (sin derivada analítica → usa el método de la secante)."""
     return newton(f, x0=x0, tol=tol, maxiter=max_iter)
 
 
-def sp_bisection(f, x1, x2, tol=1e-10, max_iter=100):
+def sp_bisection(f, x1, x2, tol=1e-12, max_iter=100):
     """Bisección de SciPy."""
     return bisect(f, a=x1, b=x2, xtol=tol, maxiter=max_iter)
 
