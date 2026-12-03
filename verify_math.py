@@ -98,3 +98,16 @@ comprobar("Apartado 4", "my_bisection", my_bisection(f, x_B[0], x_B[1])[0], x_ex
 comprobar("Apartado 4", "my_newton_raphson", my_newton(f, x_N)[0], x_exacta, tol=1e-12)
 comprobar("Apartado 4", "Bisección (SciPy)", sp_bisection(f, x_B[0], x_B[1]), x_exacta, tol=1e-12)
 comprobar("Apartado 4", "Newton-Raphson (SciPy)", sp_newton(f, x_N), x_exacta, tol=1e-12)
+
+# ============================================================
+# APARTADO 5: Derivacion Numérica
+# Polinomio f(x) = x^2 + x + 1 con derivada exacta es f'(x) = 2·x + 1 (comprobable a mano).
+# ============================================================
+titulo("Apartado 5 · Derivación numérica  (derivada exaacta de f(x) = x^2 + x + 1 es f'(x) = 2·x + 1)")
+
+x = np.array([0.0, 2.0, 4.0, 6.0, 8.0])             # abscisas equiespaciadas con dx = 2.0 (dato)
+y = x**2 + x + 1.0                                  # ordenadas (dato) [1.0, 7.0, 21.0, 43.0, 73.0]
+dy_exacta = 2.0 * x + 1.0                           # derivada exacta
+
+comprobar("Apartado 5", "my_derivada", my_derivada(x, y), dy_exacta, tol=1e-12)
+comprobar("Apartado 5", "Derivación (NumPy)", np_derivada(x, y), dy_exacta, tol=1e-12)
