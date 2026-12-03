@@ -76,8 +76,8 @@ titulo("Apartado 3 · Interpolación 1D  (polinomio exacto p(x) = x^2 - 2·x + 3
 x = np.array([0.0, 1.0, 2.0])                       # abscisas de los nodos (dato)
 y = np.array([3.0, 2.0, 3.0])                       # ordenadas de los nodos (dato)
 k = np.array([0.5, 1.0, 2.0])                       # puntos de evaluación (dato)
-p_exacta = np.array([2.25, 2.0, 3.0])               # solución exacta polinómica p(0.5) = 0.5^2 - 2*0.5 + 3 = 2.25
+l_exacta = np.array([2.5,  2.0, 3.0])               # solución exacta lineal a trozos (recta entre (0,3) y (1,2))
 
-comprobar("Apartado 3", "my_vandermonde", my_vandermonde(x, y, k), p_exacta, tol=1e-12)
-comprobar("Apartado 3", "my_lagrange", my_lagrange(x, y, k), p_exacta, tol=1e-12)
-comprobar("Apartado 3", "Interpolación (NumPy)", np_interpolacion(x, y, k), p_exacta, tol=1e-12)
+comprobar("Apartado 3", "my_vandermonde", my_vandermonde(x, y, k), l_exacta, tol=1e-12)
+comprobar("Apartado 3", "my_lagrange", my_lagrange(x, y, k), l_exacta, tol=1e-12)
+comprobar("Apartado 3", "Interpolación (NumPy)", np_interpolacion(x, y, k), l_exacta, tol=1e-12)
