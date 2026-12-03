@@ -66,3 +66,18 @@ n_exacta = 1.0                                   # ordenada en el origen exacta
 
 comprobar("Apartado 2", "my_regresion", my_regresion(x, y), (m_exacta, n_exacta), tol=1e-12)
 comprobar("Apartado 2", "Regresión (NumPy)", np_regresion(x, y), (m_exacta, n_exacta), tol=1e-12)
+
+# ============================================================
+# APARTADO 3: INTERPOLACIÓN 1D
+# Polinomio p(x) = x^2 -2·x + 3 con valores exactos conocidos (comprobables a mano).
+# ============================================================
+titulo("Apartado 3 · Interpolación 1D  (polinomio exacto p(x) = x^2 - 2·x + 3)")
+
+x = np.array([0.0, 1.0, 2.0])                       # abscisas de los nodos (dato)
+y = np.array([3.0, 2.0, 3.0])                       # ordenadas de los nodos (dato)
+k = np.array([0.5, 1.0, 2.0])                       # puntos de evaluación (dato)
+p_exacta = np.array([2.25, 2.0, 3.0])               # solución exacta polinómica p(0.5) = 0.5^2 - 2*0.5 + 3 = 2.25
+
+comprobar("Apartado 3", "my_vandermonde", my_vandermonde(x, y, k), p_exacta, tol=1e-12)
+comprobar("Apartado 3", "my_lagrange", my_lagrange(x, y, k), p_exacta, tol=1e-12)
+comprobar("Apartado 3", "Interpolación (NumPy)", np_interpolacion(x, y, k), p_exacta, tol=1e-12)
