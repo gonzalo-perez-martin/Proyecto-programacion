@@ -1,6 +1,6 @@
 """
 gui.py
-Interfaz gráfica del dashboard AeroPy-I (tema "Control de Misión").
+Interfaz gráfica del dashboard AeroPy-I ("Control de Misión").
 
 Requisitos de la guía:
   - UNA sola ventana interactiva con matplotlib.widgets
@@ -254,9 +254,8 @@ def dibujar(ax, ax_info, datos, numero, mach_slider=None, t_cursor=None):
                f"──────────────────\n"
                f"{datos['texto']}")
     ax_info.text(0.0, 1.0, resumen, transform=ax_info.transAxes, va="top",
-                 family="monospace", fontsize=8.5, color=TEXTO_PRI, linespacing=1.6,
-                 bbox=dict(boxstyle="round,pad=0.7", facecolor=BG_PANEL, edgecolor=BORDE))
-
+                 family="monospace", fontsize=10.5, color=TEXTO_PRI, linespacing=1.6,
+                 bbox=dict(boxstyle="round,pad=0.8", facecolor=BG_PANEL, edgecolor=BORDE))
 
 # ==========================================
 # VENTANA PRINCIPAL
