@@ -131,3 +131,16 @@ comprobar("Apartado 6", "my_simpson (lineal)", my_simpson(f, 0.0, 3.0, 4), f_exa
 comprobar("Apartado 6", "my_simpson (cúbica)", my_simpson(g, 0.0, 2.0, 4), g_exacta, tol=1e-12)
 comprobar("Apartado 6", "Simpson (SciPy, lineal)", sp_simpson(f, 0.0, 3.0, 4), f_exacta, tol=1e-12)
 comprobar("Apartado 6", "Simpson (SciPy, cúbica)", sp_simpson(g, 0.0, 2.0, 4), g_exacta, tol=1e-12)
+
+# ============================================================
+# APARTADO 7: INTEGRAL ACUMULADA
+# Función lineal f(x) = 2·x + 1 en [0, 3], cuya primitiva es F(x) = x^2 + x (comprobable a mano).
+# Al ser lineal, la regla del trapecio acumulada da los valores exactos [0, 2, 6, 12].
+# ============================================================
+titulo("Apartado 7 · Integral acumulada  (∫_0^x (2t + 1) dt = x^2 + x)")
+
+x = np.array([0.0, 1.0, 2.0, 3.0])                 # abscisas (dato)
+y = 2.0 * x + 1.0                                  # ordenadas: [1, 3, 5, 7] (dato)
+I_exacta = x**2 + x                                # integral acumulada exacta: [0, 2, 6, 12]
+
+comprobar("Apartado 7", "sp_trapecio_acumulado", sp_trapecio_acumulado(x, y), I_exacta, tol=1e-12)
