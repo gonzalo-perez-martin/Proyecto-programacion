@@ -101,7 +101,7 @@ comprobar("Apartado 4", "Newton-Raphson (SciPy)", sp_newton(f, x_N), x_exacta, t
 
 # ============================================================
 # APARTADO 5: Derivacion Numérica
-# Polinomio f(x) = x^2 + x + 1 con derivada exacta es f'(x) = 2·x + 1 (comprobable a mano).
+# Polinomio f(x) = x^2 + x + 1 con derivada exacta f'(x) = 2·x + 1 (comprobable a mano).
 # ============================================================
 titulo("Apartado 5 · Derivación numérica  (derivada exaacta de f(x) = x^2 + x + 1 es f'(x) = 2·x + 1)")
 
