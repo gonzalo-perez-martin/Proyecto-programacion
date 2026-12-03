@@ -111,3 +111,23 @@ dy_exacta = 2.0 * x + 1.0                           # derivada exacta
 
 comprobar("Apartado 5", "my_derivada", my_derivada(x, y), dy_exacta, tol=1e-12)
 comprobar("Apartado 5", "Derivación (NumPy)", np_derivada(x, y), dy_exacta, tol=1e-12)
+
+# ============================================================
+# APARTADO 6: Integración numérica
+# Polinomio f(x) = 2·x + 1 en [0,3] con integral exacta 12 (comprobable a mano).
+# Polinomio g(x) = 4·x^3 en [0,2] con integral exacta 16 (comprobable a mano).
+# Para Trapecio usaremos n = 3 y para Simpson n = 4 (número par de subintervalos).
+# ============================================================
+titulo("Apartado 6 · Integración numérica  (integral exacta de f(x) = 2·x + 1 en [0,3] es 12)")
+
+f = lambda x: 2.0 * x + 1.0                          # función lineal (dato)
+g = lambda x: 4.0 * x**3                             # función cúbica (dato)
+f_exacta = 12.0                                      # integral exacta de f(x) en [0,3]
+g_exacta = 16.0                                      # integral exacta de g(x) en [0,2]
+
+comprobar("Apartado 6", "my_trapecio (lineal)", my_trapecio(f, 0.0, 3.0, 3), f_exacta, tol=1e-12)
+comprobar("Apartado 6", "my_trapecio (cúbica)", my_trapecio(g, 0.0, 2.0, 3), g_exacta, tol=1e-12)
+comprobar("Apartado 6", "my_simpson (lineal)", my_simpson(f, 0.0, 3.0, 4), f_exacta, tol=1e-12)
+comprobar("Apartado 6", "my_simpson (cúbica)", my_simpson(g, 0.0, 2.0, 4), g_exacta, tol=1e-12)
+comprobar("Apartado 6", "Simpson (SciPy, lineal)", sp_simpson(f, 0.0, 3.0, 4), f_exacta, tol=1e-12)
+comprobar("Apartado 6", "Simpson (SciPy, cúbica)", sp_simpson(g, 0.0, 2.0, 4), g_exacta, tol=1e-12)
