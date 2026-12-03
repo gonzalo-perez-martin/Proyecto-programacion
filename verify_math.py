@@ -106,7 +106,7 @@ comprobar("Apartado 4", "Newton-Raphson (SciPy)", sp_newton(f, x_N), x_exacta, t
 titulo("Apartado 5 · Derivación numérica  (derivada exaacta de f(x) = x^2 + x + 1 es f'(x) = 2·x + 1)")
 
 x = np.array([0.0, 2.0, 4.0, 6.0, 8.0])             # abscisas equiespaciadas con dx = 2.0 (dato)
-y = x**2 + x + 1.0                                  # ordenadas (dato) [1.0, 7.0, 21.0, 43.0, 73.0]
+y = x**2 + x + 1.0                                  # ordenadas [1.0, 7.0, 21.0, 43.0, 73.0] (dato)
 dy_exacta = 2.0 * x + 1.0                           # derivada exacta
 
 comprobar("Apartado 5", "my_derivada", my_derivada(x, y), dy_exacta, tol=1e-12)
