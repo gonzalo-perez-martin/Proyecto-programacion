@@ -45,3 +45,24 @@ A = np.array([[10.0, 2.0, 1.0],         # 10·x1 + 2·x2 + 1·x3 = 17
               [ 2.0, 1.0, 9.0]])        #  2·x1 + 1·x2 + 9·x3 = 31
 b = np.array([17.0, 23.0, 31.0])        # términos independientes (dato)
 x_exacta = np.array([1.0, 2.0, 3.0])    # solución exacta: la referencia con la que se compara
+
+comprobar("Apartado 1", "my_gauss", my_gauss(A, b), x_exacta, tol=1e-12)
+comprobar("Apartado 1", "my_jacobi", my_jacobi(A, b), x_exacta, tol=1e-12)
+comprobar("Apartado 1", "my_gauss_seidel", my_gauss_seidel(A, b), x_exacta, tol=1e-12)
+comprobar("Apartado 1", "Gauss (NumPy)", Gauss(A, b), x_exacta, tol=1e-12)
+comprobar("Apartado 1", "LU (SciPy)", LU(A, b), x_exacta, tol=1e-12)
+
+# ============================================================
+# APARTADO 2: Regresión Lineal
+# Recta y = m·x + n con solución exacta conocida (comprobable a mano): m = 2, n = 1.
+# ============================================================
+titulo("Apartado 2 · Regresión lineal  (solución exacta y = 2 * x + 1)")
+
+x = np.array([0.0, 1.0, 2.0, 3.0, 4.0])          # abscisas (dato)
+y = np.array([1.0, 4.0, 3.0, 8.0, 9.0])          # ordenadas (dato)  
+
+m_exacta = 2.0                                   # pendiente exacta
+n_exacta = 1.0                                   # ordenada en el origen exacta
+
+comprobar("Apartado 2", "my_regresion", my_regresion(x, y), (m_exacta, n_exacta), tol=1e-12)
+comprobar("Apartado 2", "Regresión (NumPy)", np_regresion(x, y), (m_exacta, n_exacta), tol=1e-12)
