@@ -66,7 +66,7 @@ def my_gauss(A: np.ndarray, b: np.ndarray):
     U, y = forward(A, b, 0)                                                 # Primero ejecutamos forward y después backward, siendo np.zeros donde guardaremos los reultados y n-1 donde emepzamos (la última incógnita)
     return backward(U, y, np.zeros(n), n - 1)
   
-def my_jacobi(A: np.array, b: np.array, tolerancia=1e-10, max_iter=100):
+def my_jacobi(A: np.array, b: np.array, tolerancia=1e-12, max_iter=100):
     n = len(b)
     D = np.diag(A)                                                                      # D es la matriz diagonal que contiene los elementos de la diafonal principal de A
     R = A - np.diag(D)                                                                  # R es la matriz con el resto de elementos
@@ -79,7 +79,7 @@ def my_jacobi(A: np.array, b: np.array, tolerancia=1e-10, max_iter=100):
 
     return iterar(np.zeros(n), np.ones(n), 0)                                          # Aqui empieza el proceso de iteración
 
-def my_gauss_seidel(A: np.ndarray, b: np.ndarray, tol=1e-10, max_iter=100):
+def my_gauss_seidel(A: np.ndarray, b: np.ndarray, tol=1e-12, max_iter=100):
 
     n = len(b)
 
