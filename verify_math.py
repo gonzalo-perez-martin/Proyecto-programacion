@@ -81,3 +81,20 @@ l_exacta = np.array([2.5,  2.0, 3.0])               # solución exacta lineal a 
 comprobar("Apartado 3", "my_vandermonde", my_vandermonde(x, y, k), l_exacta, tol=1e-12)
 comprobar("Apartado 3", "my_lagrange", my_lagrange(x, y, k), l_exacta, tol=1e-12)
 comprobar("Apartado 3", "Interpolación (NumPy)", np_interpolacion(x, y, k), l_exacta, tol=1e-12)
+
+# ============================================================
+# APARTADO 4: ECUACIÓN NO LINEAL
+# Ecuación f(x) = x^2 - 4 = 0 con raíz exacta positiva conocida (comprobable a mano): x = 2.
+# El intervalo [0, 3] cumple Bolzano.
+# ============================================================
+titulo("Apartado 4 · Ecuación no lineal  (raíz exacta de f(x) = x^2 x- 4 = 0 es x = 2)")
+
+f = lambda x: x**2 - 4.0                            # función no lineal (dato)
+x_N = 3.0                                           # Punto inicial para Newton-Raphson (dato)
+x_B = (0.0, 3.0)                                    # Intervalo para Bisección (dato)
+x_exacta = 2.0                                      # raíz exacta positiva
+
+comprobar("Apartado 4", "my_bisection", my_bisection(f, x_B[0], x_B[1])[0], x_exacta, tol=1e-12)
+comprobar("Apartado 4", "my_newton_raphson", my_newton(f, x_N)[0], x_exacta, tol=1e-12)
+comprobar("Apartado 4", "Bisección (SciPy)", sp_bisection(f, x_B[0], x_B[1]), x_exacta, tol=1e-12)
+comprobar("Apartado 4", "Newton-Raphson (SciPy)", sp_newton(f, x_N), x_exacta, tol=1e-12)
