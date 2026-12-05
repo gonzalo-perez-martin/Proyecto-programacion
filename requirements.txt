@@ -1,0 +1,6 @@
+# Requisitos para ejecutar el dashboard AeroPy-I (Python 3.9 o superior)
+# Instalar con:  pip install -r requirements.txt
+
+numpy>=2.0        # arrays y np.trapezoid (solo existe desde NumPy 2.0)
+scipy>=1.13       # newton, bisect, simpson, cumulative_trapezoid, lu_factor
+matplotlib>=3.8   # gráficas y widgets de la GUI (RadioButtons, Slider, Button)
