@@ -436,12 +436,33 @@ def sp_simpson(f, a, b, n):
 
     x = np.linspace(a, b, n+1)          # Creamos los n+1 nodos equiespaciados
     return simpson(f(x), x=x)           # Evaluamos f en todos los nodos y aplicamos el Simpson de SciPy
-
 # ============================================================
-# APARTADO 7: Integral
+# APARTADO 7: Integral acumulada (Trapecios con NumPy)
 # ============================================================
 
-# --- 7.1 Implementación Scipy ---
+# --- 7.1 Implementación propia ---
+
+def np_trapecio_acumulado(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """
+    Calcula la integral acumulada ∫ y(x) dx desde x[0] hasta cada nodo x[i]
+    aplicando la regla del trapecio compuesta de forma vectorizada en O(N)
+    con NumPy (sin bucles for y sin depender de SciPy).
+
+    Funciona tanto para nodos equiespaciados como no equiespaciados.
+
+    Parámetros:
+                x: array 1D con los nodos independientes (ej. t_vuelo, N elementos)
+                y: array 1D con los valores de la función en cada nodo (ej. v_vuelo, N elementos)
+
+    Devuelve:
+                array 1D de la misma longitud que x (N elementos), empezando en 0.0
+    """
+    dx = np.diff(x)                             # Anchura Δx_i = x[i+1] - x[i] de cada subintervalo (N-1 elementos)
+    altura_media = 0.5 * (y[:-1] + y[1:])       # Altura media (y[i] + y[i+1]) / 2 de cada trapecio (N-1 elementos)
+    areas_acumuladas = np.cumsum(altura_media * dx)  # Suma acumulada progresiva de las áreas en O(N) (N-1 elementos)
+    return np.concatenate(([0.0], areas_acumuladas)) # Añade el 0.0 inicial en x[0] para conservar los N elementos
+
+# --- 7.2 Implementación Scipy ---
 
 from scipy.integrate import cumulative_trapezoid
 
@@ -452,3 +473,4 @@ def sp_trapecio_acumulado(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     Devuelve un array del mismo tamaño que x empezando en 0.0 (initial=0.0).
     """
     return cumulative_trapezoid(y, x, initial=0.0)
+
