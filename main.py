@@ -5,7 +5,7 @@ Carga los resultados calculados offline (offline.py), los muestra y abre la GUI.
 """
 import os
 import pickle
-from precalculo import ARCHIVO, precalcular
+from offline import ARCHIVO, precalcular
 from gui import lanzar_dashboard
 
 
