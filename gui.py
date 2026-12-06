@@ -1,6 +1,6 @@
 """
 gui.py
-Interfaz gráfica del dashboard AeroPy-I ("Control de Misión").
+Interfaz gráfica del dashboard AeroPy-I (tema "Control de Misión").
 
 Requisitos de la guía:
   - UNA sola ventana interactiva con matplotlib.widgets
@@ -104,17 +104,6 @@ def _apagar_color(linea):
                 s(nuevo)
 
 
-def _cruce_ascendente(t, M, mach_obj):
-    """Primer instante (rama de subida) en que la curva M(t) alcanza mach_obj, interpolando
-    linealmente entre las dos muestras que lo rodean. Devuelve None si no se alcanza."""
-    t, M = np.asarray(t, float), np.asarray(M, float)
-    i_max = int(np.argmax(M))
-    if M[i_max] < mach_obj:
-        return None
-    t_sub, M_sub = t[:i_max + 1], M[:i_max + 1]          # rama ascendente (M creciente)
-    return float(np.interp(mach_obj, M_sub, t_sub))
-
-
 def _regimen(M):
     """Régimen de vuelo según el número de Mach."""
     if M < 0.8:
@@ -124,8 +113,9 @@ def _regimen(M):
     return "supersónico"
 
 
-def _texto_cursor(numero, t, y, x_curva, y_curva, curvas):
-    """Texto del cartel del cursor según el apartado."""
+def _texto_cursor(numero, t, y, x_curva, y_curva, curvas, h_acumulada=None):
+    """Texto del cartel del cursor según el apartado.
+    h_acumulada: altitud acumulada del apartado 6 calculada offline (precalculo.py)."""
     if numero == 3:                                       # Temperatura ambiente T(t)
         h = PENDIENTE_H * t
         if h <= 11000:
@@ -139,7 +129,10 @@ def _texto_cursor(numero, t, y, x_curva, y_curva, curvas):
     if numero == 4:                                       # Número de Mach M(t)
         return f"t = {t:5.1f} s\nM = {y:5.3f}\n{_regimen(y)}"
     if numero == 6:                                       # Velocidad v(t) y altitud acumulada
-        h = _integral_hasta(x_curva, y_curva, t)
+        if h_acumulada is not None:                        # precalculada: solo se interpola
+            h = float(np.interp(t, x_curva, h_acumulada))
+        else:
+            h = _integral_hasta(x_curva, y_curva, t)
         return f"t = {t:5.1f} s\nv = {y:6.1f} m/s\nh = {h:8.1f} m"
     if numero == 7:                                       # Presión dinámica q(t)
         texto = f"t = {t:5.1f} s\nq = {y:6.2f} kPa\n{100 * y / np.max(y_curva):5.1f} % de Max-Q"
@@ -161,9 +154,11 @@ def _integral_hasta(x, y, x_fin):
     return float(np.interp(x_fin, x, acumulada))
 
 
-def _dibujar_cursor(ax, numero, curvas, t_cursor):
+def _dibujar_cursor(ax, numero, curvas, t_cursor, h_acumulada=None):
     """Cursor que recorre la curva: punto, línea vertical y cartel con los valores en ese instante.
-    En el apartado 6 sombrea además el área bajo v(t) hasta el cursor (= altitud recorrida)."""
+    En el apartado 6 sombrea además el área bajo v(t) hasta el cursor (= altitud recorrida).
+    Devuelve la lista de elementos dibujados, para poder borrarlos al mover el slider."""
+    elementos = []
     x = np.asarray(curvas[0][0], float)                   # se recorre la primera curva
     y = np.asarray(curvas[0][1], float)
     y_cursor = float(np.interp(t_cursor, x, y))
@@ -172,31 +167,72 @@ def _dibujar_cursor(ax, numero, curvas, t_cursor):
         tramo = x <= t_cursor
         x_area = np.append(x[tramo], t_cursor)
         y_area = np.append(y[tramo], y_cursor)
-        ax.fill_between(x_area, y_area, color=ARENA, alpha=0.28, zorder=2,
-                        label="Área = altitud recorrida")
+        elementos.append(ax.fill_between(x_area, y_area, color=ARENA, alpha=0.28, zorder=2,
+                                         label="Área = altitud recorrida", animated=True))
 
-    ax.axvline(t_cursor, color=ARENA, linestyle="-", lw=0.8, alpha=0.35, zorder=2)
-    ax.plot(t_cursor, y_cursor, "o", markersize=9, markerfacecolor=BG_FIGURA,
-            markeredgecolor=ARENA, markeredgewidth=2, zorder=6)
+    elementos.append(ax.axvline(t_cursor, color=ARENA, linestyle="-", lw=0.8, alpha=0.35, zorder=2,
+                                animated=True))
+    elementos += ax.plot(t_cursor, y_cursor, "o", markersize=9, markerfacecolor=BG_FIGURA,
+                         markeredgecolor=ARENA, markeredgewidth=2, zorder=6, animated=True)
 
     lado_izq = t_cursor > x.min() + 0.7 * (x.max() - x.min())   # al final, cartel a la izquierda
     abajo = (y_cursor - y.min()) < 0.4 * (y.max() - y.min())      # punto bajo: cartel por encima
-    ax.annotate(_texto_cursor(numero, t_cursor, y_cursor, x, y, curvas),
+    elementos.append(ax.annotate(_texto_cursor(numero, t_cursor, y_cursor, x, y, curvas, h_acumulada),
                 xy=(t_cursor, y_cursor), xytext=(-14 if lado_izq else 14, 12 if abajo else -10),
                 textcoords="offset points", ha="right" if lado_izq else "left",
                 va="bottom" if abajo else "top",
                 family="monospace", fontsize=8.5, color=TEXTO_PRI, zorder=7, multialignment="left",
-                bbox=dict(boxstyle="round,pad=0.4", facecolor=BG_FIGURA, edgecolor=ARENA, alpha=0.9))
+                animated=True,
+                bbox=dict(boxstyle="round,pad=0.4", facecolor=BG_FIGURA, edgecolor=ARENA, alpha=0.9)))
+    return elementos
+
+
+def _dibujar_mach(ax, datos, mach):
+    """Apartado 4: línea horizontal del Mach del slider y bola en el cruce t_c.
+    t_c es el que calculó my_newton en physics.py (tabla precalculada); no se recalcula aquí.
+    Devuelve los elementos dibujados para poder moverlos sin redibujar la gráfica entera."""
+    elementos = [ax.axhline(mach, color=TERRACOTA, linestyle="--", lw=1.5, zorder=2,
+                            label="Mach crítico", animated=True)]
+    puntos = [c for c in datos.get("curvas", []) if len(np.atleast_1d(c[0])) == 1]
+    if puntos:                                            # el cohete alcanza ese Mach
+        t_c = float(np.atleast_1d(puntos[0][0])[0])
+        elementos.append(ax.axvline(t_c, color=SALVIA, linestyle=":", lw=1.2, alpha=0.8, zorder=2,
+                                    animated=True))
+        elementos += ax.plot(t_c, mach, "o", color=SALVIA, markersize=10, markeredgecolor=TEXTO_PRI,
+                             markeredgewidth=1.2, zorder=5, label="t_c (Newton)", animated=True)
+    return elementos
+
+
+def _resumen(datos, numero):
+    """Texto de la caja de telemetría."""
+    return (f"APARTADO {numero}\n"
+            f"──────────────────\n"
+            f"{datos['texto']}")
+
+
+def _dibujar_info(ax_info, datos, numero):
+    """Caja de telemetría con el resultado numérico del apartado."""
+    ax_info.clear()
+    ax_info.axis("off")
+    ax_info.text(0.0, 1.0, _resumen(datos, numero), transform=ax_info.transAxes, va="top",
+                 family="monospace", fontsize=8.5, color=TEXTO_PRI, linespacing=1.6,
+                 bbox=dict(boxstyle="round,pad=0.7", facecolor=BG_PANEL, edgecolor=BORDE))
+
+
+def _leyenda(ax):
+    ax.legend(loc="best", facecolor=BG_FIGURA, edgecolor=BORDE, framealpha=0.9, fontsize=9)
 
 
 def dibujar(ax, ax_info, datos, numero, mach_slider=None, t_cursor=None):
     """Dibuja en el eje principal el apartado y su resultado numérico en la caja de telemetría.
       - mach_slider: valor del Slider de Mach crítico (apartado 4) -> bola en el cruce t_c
-      - t_cursor:    valor del Slider de tiempo (apartados 3, 4, 6, 7 y 8) -> cursor que recorre la curva"""
+      - t_cursor:    valor del Slider de tiempo (apartados 3, 4, 6, 7 y 8) -> cursor que recorre la curva
+    Devuelve las curvas dibujadas y los elementos que se mueven con los sliders."""
     ax.clear()
     curvas = list(datos.get("curvas", []))
-    if mach_slider is not None:                           # Apartado 4: la bola la pone la GUI
-        curvas = [c for c in curvas if len(np.atleast_1d(c[0])) > 1]
+    if mach_slider is not None:                           # Apartado 4: solo M(t); línea y bola aparte
+        curvas = curvas[:1]
+    moviles = {"curvas": curvas, "cursor": [], "mach": []}
 
     # --- Gráfico de barras (p. ej. apartado 1), con el valor encima de cada barra ---
     if datos.get("barras") is not None:
@@ -219,18 +255,14 @@ def dibujar(ax, ax_info, datos, numero, mach_slider=None, t_cursor=None):
                 ax.fill_between(x, y, color=linea.get_color(), alpha=0.08, zorder=2)
                 sombreado = True
 
-    # --- Apartado 4: bola en el cruce M(t) = Mach del slider, que se mueve con él ---
+    # --- Apartado 4: línea del Mach del slider y bola en t_c ---
     if mach_slider is not None and curvas:
-        t_M, M_t = curvas[0][0], curvas[0][1]              # la primera curva es M(t)
-        t_c = _cruce_ascendente(t_M, M_t, mach_slider)
-        if t_c is not None:
-            ax.axvline(t_c, color=SALVIA, linestyle=":", lw=1.2, alpha=0.8, zorder=2)
-            ax.plot(t_c, mach_slider, "o", color=SALVIA, markersize=10, markeredgecolor=TEXTO_PRI,
-                    markeredgewidth=1.2, zorder=5, label=f"t_c = {t_c:.2f} s")
+        moviles["mach"] = _dibujar_mach(ax, datos, mach_slider)
+        ax.set_ylim(0, 2.6)                               # eje fijo: cabe cualquier Mach del slider
 
     # --- Apartados 3, 4, 6 y 8: cursor de tiempo que recorre la curva ---
     if t_cursor is not None and curvas:
-        _dibujar_cursor(ax, numero, curvas, t_cursor)
+        moviles["cursor"] = _dibujar_cursor(ax, numero, curvas, t_cursor, datos.get("h_acumulada"))
 
     # --- Escala logarítmica en ambos ejes (p. ej. apartado 8: estudio de convergencia) ---
     if datos.get("escala") == "loglog":
@@ -245,29 +277,29 @@ def dibujar(ax, ax_info, datos, numero, mach_slider=None, t_cursor=None):
     for lado in ("top", "right"):
         ax.spines[lado].set_visible(False)
     if curvas:
-        ax.legend(loc="best", facecolor=BG_FIGURA, edgecolor=BORDE, framealpha=0.9, fontsize=9)
+        _leyenda(ax)
 
     # --- Caja de telemetría (resultado numérico) ---
-    ax_info.clear()
-    ax_info.axis("off")
-    resumen = (f"APARTADO {numero}\n"
-               f"──────────────────\n"
-               f"{datos['texto']}")
-    ax_info.text(0.0, 1.0, resumen, transform=ax_info.transAxes, va="top",
-                 family="monospace", fontsize=10.5, color=TEXTO_PRI, linespacing=1.6,
-                 bbox=dict(boxstyle="round,pad=0.8", facecolor=BG_PANEL, edgecolor=BORDE))
+    _dibujar_info(ax_info, datos, numero)
+    return moviles
+
 
 # ==========================================
 # VENTANA PRINCIPAL
 # ==========================================
-def lanzar_dashboard(resultados, recalcular_apartado4):
+def lanzar_dashboard(resultados, tabla_mach):
     """
     Crea la ventana única del dashboard.
 
     Parámetros:
-        resultados: diccionario {1: datos_ap1, ..., N: datos_apN} devuelto por physics.py
-        recalcular_apartado4: función que recibe el Mach crítico y devuelve los datos del apartado 4
-                              (se llama cada vez que se mueve el Slider)
+        resultados: {1: datos_ap1, ..., 8: datos_ap8}, calculados OFFLINE en precalculo.py
+        tabla_mach: {mach: datos_ap4}, el apartado 4 ya resuelto para cada valor del Slider
+                    (0.80, 0.81, ..., 2.50). Al mover el Slider solo se consulta: no se calcula nada.
+
+    Para que los sliders no se "laggeen" se usa BLITTING:
+        1. Se guarda una "foto" de la ventana sin los elementos que se mueven.
+        2. Al mover un slider se pega la foto y solo se pintan encima el cursor / la bola.
+        Así no se repinta la ventana entera (gráfica, ejes, botones, textos...) en cada movimiento.
     """
     fig = plt.figure(figsize=(14, 8))
     if fig.canvas.manager is not None:
@@ -339,10 +371,50 @@ def lanzar_dashboard(resultados, recalcular_apartado4):
     for lado in ax_boton_q.spines.values():
         lado.set_color(BORDE)
 
-    estado = {"apartado": numeros[0]}
+    # Los sliders no repintan la ventana entera; de eso se encarga refrescar()
+    slider.drawon = False
+    slider_t.drawon = False
+    ax_slider.set_animated(True)      # los sliders tampoco van en la foto del fondo
+    ax_tiempo.set_animated(True)
 
+    estado = {"apartado": numeros[0],
+              "cursor": [],        # elementos del cursor de tiempo (se mueven)
+              "mach": [],          # línea y bola del apartado 4 (se mueven)
+              "info": None,        # texto de resultados del apartado 4 (cambia con el Mach)
+              "curvas": [],        # curvas dibujadas del apartado actual
+              "foto": None}        # foto del fondo para el blitting
+
+    # ---------- BLITTING: foto del fondo + pintar solo lo que se mueve ----------
+    def pintar_lo_que_se_mueve():
+        for ax_w in (ax_slider, ax_tiempo):
+            if ax_w.get_visible():
+                fig.draw_artist(ax_w)                        # el slider en su posición actual
+        for elemento in estado["cursor"] + estado["mach"] + ([estado["info"]] if estado["info"] else []):
+            fig.draw_artist(elemento)
+
+    def guardar_foto(evento):
+        """Cada vez que se dibuja la ventana entera, se guarda una foto del fondo."""
+        estado["foto"] = fig.canvas.copy_from_bbox(fig.bbox)
+        pintar_lo_que_se_mueve()
+
+    def refrescar():
+        """Pega la foto del fondo y pinta encima solo los sliders y lo que se mueve."""
+        if estado["foto"] is None:                           # aún no hay foto: dibujo normal
+            fig.canvas.draw_idle()
+            return
+        fig.canvas.restore_region(estado["foto"])
+        pintar_lo_que_se_mueve()
+        fig.canvas.blit(fig.bbox)
+
+    fig.canvas.mpl_connect("draw_event", guardar_foto)
+
+    def borrar(elementos):
+        for elemento in elementos:
+            elemento.remove()
+
+    # ---------- Cambiar de apartado: aquí sí se dibuja todo ----------
     def mostrar(numero):
-        """Dibuja el apartado y muestra/oculta los controles del apartado 4."""
+        """Dibuja el apartado completo y muestra/oculta los controles."""
         estado["apartado"] = numero
         es_ap4 = (numero == 4)
         con_cursor = numero in APARTADOS_CURSOR
@@ -357,35 +429,46 @@ def lanzar_dashboard(resultados, recalcular_apartado4):
             ax_principal.set_position(POS_GRAFICA_CURSOR)
         else:
             ax_principal.set_position(POS_GRAFICA_NORMAL)
-        dibujar(ax_principal, ax_info, resultados[numero], numero,
-                mach_slider=round(slider.val, 2) if es_ap4 else None,
-                t_cursor=slider_t.val if con_cursor else None)
-        fig.canvas.draw_idle()
+
+        moviles = dibujar(ax_principal, ax_info, resultados[numero], numero,
+                          mach_slider=round(slider.val, 2) if es_ap4 else None,
+                          t_cursor=slider_t.val if con_cursor else None)
+        estado["curvas"], estado["cursor"], estado["mach"] = moviles["curvas"], moviles["cursor"], moviles["mach"]
+        estado["info"] = None
+        if es_ap4:                                           # el texto de resultados cambia con el Mach
+            estado["info"] = ax_info.texts[0]
+            estado["info"].set_animated(True)
+        fig.canvas.draw_idle()                               # dibujo completo (y nueva foto del fondo)
 
     def al_elegir_apartado(etiqueta):
         mostrar(numeros[nombres.index(etiqueta)])           # "4. Régimen..." -> 4
 
+    # ---------- Sliders: solo se consulta y se mueve lo necesario ----------
     def al_mover_slider(valor):
-        resultados[4] = recalcular_apartado4(round(valor, 2))  # Recalcula t_c con el nuevo Mach
+        """Mach crítico: se toma el resultado YA calculado y se mueven la línea y la bola."""
+        mach = round(valor, 2)
+        resultados[4] = tabla_mach[mach]                     # consulta, no cálculo
         if estado["apartado"] == 4:
-            mostrar(4)
+            borrar(estado["mach"])
+            estado["mach"] = _dibujar_mach(ax_principal, resultados[4], mach)
+            estado["info"].set_text(_resumen(resultados[4], 4))
+        refrescar()
 
     def al_mover_tiempo(valor):
-        if estado["apartado"] in APARTADOS_CURSOR:           # Solo redibuja: no hay que recalcular
-            mostrar(estado["apartado"])
+        """Tiempo: se borra el cursor y se dibuja en el nuevo instante."""
+        numero = estado["apartado"]
+        if numero in APARTADOS_CURSOR and estado["curvas"]:
+            borrar(estado["cursor"])
+            estado["cursor"] = _dibujar_cursor(ax_principal, numero, estado["curvas"], valor,
+                                               resultados[numero].get("h_acumulada"))
+        refrescar()
 
     def al_pulsar_boton(evento):
-        slider.set_val(MACH_DEFECTO)                         # Vuelve a 1.2 (y recalcula)
+        slider.set_val(MACH_DEFECTO)                         # vuelve a Mach 1.2
 
     def al_pulsar_max_q(evento):
         """Lleva el cursor de tiempo al instante de Max-Q del apartado 7."""
-        datos = resultados[7]
-        if "t_max_q" in datos:                               # instante calculado en physics.py
-            t_q = float(datos["t_max_q"])
-        else:                                                # si no, el máximo de la curva q(t)
-            x, y = (np.asarray(c, float) for c in datos["curvas"][0][:2])
-            t_q = float(x[np.argmax(y)])
-        slider_t.set_val(t_q)
+        slider_t.set_val(float(resultados[7]["t_max_q"]))
 
     radio.on_clicked(al_elegir_apartado)
     slider.on_changed(al_mover_slider)
