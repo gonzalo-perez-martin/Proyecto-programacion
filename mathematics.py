@@ -442,7 +442,7 @@ def sp_simpson(f, a, b, n):
 
 # --- 7.1 Implementación propia ---
 
-def np_trapecio_acumulado(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+def my_trapecio_acumulado(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     """
     Calcula la integral acumulada ∫ y(x) dx desde x[0] hasta cada nodo x[i]
     aplicando la regla del trapecio compuesta de forma vectorizada en O(N)
