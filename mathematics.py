@@ -26,6 +26,10 @@ Contenido:
   Apartado 6: Integración numérica
       6.1 Implementación propia (my_trapecio, my_simpson)
       6.2 Implementación con NumPy / SciPy (np_trapecio, sp_simpson)
+
+  Apartado 7: Integral acumulada
+      7.1 Implementación propia (my_trapecio_acumulado)
+      7.2 Implementación con SciPy (sp_trapecio_acumulado)
 """
 import numpy as np
 import scipy as sp
