@@ -5,7 +5,7 @@ Funciones matemáticas utilizadas en el proyecto AeroPy-I.
 Contenido:
   Apartado 1: Resolución de sistemas lineales
       1.1 Implementacion propia (my_gauss, my_jacobi, my_gauss_seidel)
-      1.2 Implementacion con Numpy (LU, Gauss)
+      1.2 Implementacion con Numpy/ SciPy (LU, Gauss)
       
   Apartado 2: Regresíon Lineal
       2.1 Implementación propia (my_regresion)
@@ -106,7 +106,7 @@ def my_gauss_seidel(A: np.ndarray, b: np.ndarray, tol=1e-12, max_iter=100):
 
     return iterar(np.zeros(n), np.ones(n), 0)
 
-# --- 1.2 Implementación con NumPy ---
+# --- 1.2 Implementación con NumPy/ SciPy ---
 
 def LU(A,b):
     lu, piv = sp.linalg.lu_factor(A)                         # lu_factor hace la factorización LU, lu almacena las matrices L y U y piv los intercambios de filas realizados
