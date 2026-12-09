@@ -5,5 +5,5 @@
 - Nicolás Rosillo
 - Matias Rojas
 - Matias Rodriguez
-- Ivan Roldán
-- Gonzalo Pérez
+- Ivan Roldán Beltrán
+- Gonzalo Pérez Martín
