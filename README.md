@@ -2,8 +2,8 @@
 
 ## Integrantes del grupo:
 
-- Nicolás Rosillo
-- Matias Rojas
-- Matias Rodriguez
+- Nicolás Rosillo Carbajal
+- Matias Rojas Leaños
+- Matias Rodriguez Ramirez
 - Ivan Roldán Beltrán
 - Gonzalo Pérez Martín
