@@ -1,4 +1,4 @@
-# Grupo 3. Telemetría y Dinámica de Vuelo del Cohete Sonda “AeroPy-I”
+# Grupo 3. Telemetría y Dinámica de Vuelo del Cohete Sonda AeroPy-I
 
 ## Integrantes del grupo:
 
