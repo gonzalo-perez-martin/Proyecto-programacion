@@ -6,4 +6,4 @@
 - Matias Rojas
 - Matias Rodriguez
 - Ivan Roldán
-- Gonzalo José Pérez
+- Gonzalo Pérez
