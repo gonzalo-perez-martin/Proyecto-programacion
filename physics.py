@@ -52,7 +52,7 @@ v_vuelo = 800 * np.sin(np.pi * t_vuelo / 60) * np.exp(-0.02 * t_vuelo)
 # APARTADO 1: Balance de masas (Sistema lineal)
 # ============================================================
 
-def apartado1():
+def balance_masas():
     """
     Determina la fuerza en cada uno de los apoyos del cohete antes del despegue,
     resolviendo el sistema lineal  matriz_estatica · x = vector_cargas  con my_gauss.
@@ -78,7 +78,7 @@ def apartado1():
 # APARTADO 2: Calibración del motor (Regresión lineal)
 # ============================================================
 
-def apartado2():
+def calibracion_motor():
     """Recta de calibración F(V) = b1·V + b0 del sensor piezoeléctrico
     por mínimos cuadrados con my_regresion."""
     b1, b0 = my_regresion(voltaje_sensor, fuerza_real)          # implementación propia
@@ -107,7 +107,7 @@ def altitud_aprox(t):
     return 300.0 * t
 
 
-def apartado3():
+def temperatura_ambiente():
     """Temperatura ambiente T(t) a lo largo de t_vuelo, con h(t) = 300·t.
     Se usa interpolación lineal a trozos porque es estable: no oscila entre nodos y,
     fuera de la tabla, mantiene el último valor (estratosfera isoterma).
@@ -166,7 +166,7 @@ def mach(t):
     return velocidad(t) / velocidad_sonido(t)
 
 
-def apartado4(mach_cr=MACH_CR):
+def regimen_transonico(mach_cr=MACH_CR):
     """Instante t_c en el que el cohete alcanza el Mach crítico durante el ascenso,
     resolviendo M(t) - mach_cr = 0 con my_newton."""
     mach_vuelo = mach(t_vuelo)
@@ -211,7 +211,7 @@ def aceleracion_longitudinal(t, v):
     return np.array(my_derivada(t, v))
 
 
-def apartado5():
+def acelerometro_virtual():
     """Calcula a_long(t) con diferencias finitas centradas de 2º orden (my_derivada)."""
     a_long = aceleracion_longitudinal(t_vuelo, v_vuelo)    # implementación propia
     a_max = np.max(a_long)
@@ -232,7 +232,7 @@ def apartado5():
 # APARTADO 6: Altitud apogeo (Integración numérica)
 # ============================================================
 
-def apartado6():
+def altitud_apogeo():
     """
     Calcula la altitud total alcanzada a los 60 s integrando la velocidad con la
     regla del trapecio propia (my_trapecio), con los mismos 1199 subintervalos que t_vuelo:
@@ -257,14 +257,14 @@ def apartado6():
 # APARTADO 7: Presión dinámica y Max-Q
 # ============================================================
 
-def apartado7():
+def presion_dinamica_max_q():
     """
     Calcula la presión dinámica q(t) = ½·γ·P·M² con la altitud integrada h_real(t) = ∫ v dt
     y la compara con el modelo lineal h(t) = 300·t del Apartado 3.
     Localizamos el Max-Q imponiendo dq/dt = 0 en el ascenso (my_derivada + my_bisection).
     """
     # 1. Trayectoria integrada (h_real) y modelo lineal (h_lineal)
-    h_real   = sp_trapecio_acumulado(t_vuelo, v_vuelo)
+    h_real   = np.array(my_trapecio_acumulado(t_vuelo, v_vuelo))      # implementación propia
     h_lineal = altitud_aprox(t_vuelo)
 
     # 2. Presión dinámica con altitud integrada y con modelo lineal
@@ -311,7 +311,7 @@ def temperatura_estancamiento(t):
     return temperatura(t) * (1 + (GAMMA - 1) / 2 * mach(t) ** 2)
 
 
-def apartado8():
+def temperatura_estancamiento_punta():
     """Calentamiento aerodinámico: compara la temperatura del aire exterior con la de la
     punta del cohete a lo largo del vuelo y localiza el instante de máximo calentamiento."""
     T_aire  = temperatura(t_vuelo) - 273.15                  # aire exterior [°C]
