@@ -1,5 +1,5 @@
 """
-physics_verify.py
+verify_physics.py
 Validación FÍSICA de los resultados del cohete AeroPy-I obtenidos en physics.py.
 
 La comparación de métodos propios con NumPy/SciPy está en math_verify.py.
