@@ -41,12 +41,14 @@ Resultado: Soporte 1 = 8600 N, Soporte 2 = 8700 N, Soporte 3 = 7700 N
 - Las tres reacciones son positivas: los apoyos empujan hacia arriba. Una reacción
   negativa significaría que un apoyo tira del cohete hacia abajo, imposible en un
   apoyo simple (el cohete se levantaría por ese lado).
+- El Soporte 2 carga más que el 3 porque el momento en X es positivo (+1500 N·m):
+  1.5·(R2 − R3) = 1500  ->  R2 − R3 = 1000 N.
 - El reparto es parecido (34 %, 35 %, 31 %): el centro de masas está cerca del
   centro de la plataforma, como es lógico en un cohete simétrico.
 - 25 000 N equivalen a unos 2550 kg (≈ 2.5 t), masa realista para un cohete sonda.
 ============================================================
 """
-mostrar(1, ph.apartado1)
+mostrar(1, ph.balance_masas)
 
 
 """
@@ -57,7 +59,7 @@ Resultado: F(V) = 12.8562·V − 0.3976 kN
 - La pendiente es positiva: a más voltaje en el sensor, más empuje. Es lo que se
   espera de un sensor de fuerza.
 - La ordenada en el origen es casi nula (−0.40 kN, un 0.6 % del empuje máximo):
-  con 0 V el motor está apagado y la fuerza debe ser prácticamente cero|. Ese pequeño
+  con 0 V el motor está apagado y la fuerza debe ser prácticamente cero. Ese pequeño
   valor es solo el desajuste (offset) del sensor.
 - Los puntos están casi perfectamente alineados (R² ≈ 0.9998), así que el modelo
   lineal es adecuado para este sensor.
@@ -65,7 +67,7 @@ Resultado: F(V) = 12.8562·V − 0.3976 kN
   por lo que el motor es capaz de levantar el cohete.
 ============================================================
 """
-mostrar(2, ph.apartado2)
+mostrar(2, ph.calibracion_motor)
 
 
 """
@@ -87,7 +89,7 @@ Resultado: T(0) = 288.15 K, T mín = 216.65 K, fuera de la tabla a partir de t =
   se usa la interpolación lineal a trozos.
 ============================================================
 """
-mostrar(3, ph.apartado3)
+mostrar(3, ph.temperatura_ambiente)
 
 
 """
@@ -105,7 +107,7 @@ Resultado: t_c = 13.09 s, h_c = 3928 m
 - h_c = 300·13.09 ≈ 3928 m, coherente con la hipótesis h = 300·t del enunciado.
 ============================================================
 """
-mostrar(4, ph.apartado4)
+mostrar(4, ph.regimen_transonico)
 
 
 """
@@ -124,7 +126,7 @@ Resultado: a(0) = 41.89 m/s² (4.27 g)
   el cohete está frenándose al llegar al apogeo.
 ============================================================
 """
-mostrar(5, ph.apartado5)
+mostrar(5, ph.acelerometro_virtual)
 
 
 """
@@ -141,7 +143,7 @@ Resultado: h(60 s) = 17 349.44 m
   altitud típica de un cohete sonda pequeño.
 ============================================================
 """
-mostrar(6, ph.apartado6)
+mostrar(6, ph.altitud_apogeo)
 
 
 """
@@ -161,7 +163,7 @@ Resultado: Max-Q = 76.16 kPa en t = 17.04 s (h = 4.56 km)
   una buena aproximación.
 ============================================================
 """
-mostrar(7, ph.apartado7)
+mostrar(7, ph.presion_dinamica_max_q)
 
 
 """
@@ -180,7 +182,7 @@ Resultado: T punta máx = 83.4 °C a los 20.32 s, con el aire a −24.6 °C
   Mach 1.5 no hace falta escudo térmico.
 ============================================================
 """
-mostrar(8, ph.apartado8)
+mostrar(8, ph.temperatura_estancamiento_punta)
 
 print()
 print("=" * 70)
