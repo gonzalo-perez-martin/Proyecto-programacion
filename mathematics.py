@@ -20,7 +20,7 @@ Contenido:
       4.2 Implementación con Numpy/ Scipy (sp_newton, sp_bisection)
  
   Apartado 5: Derivación Numérica
-      5.1 Implementacion propia (my_d.retrasada, my_d.centrada, my_d.avanzada)
+      5.1 Implementacion propia (my_d_retrasada, my_d_centrada, my_d_avanzada)
       5.2 Implementacion con Numpy (np.gradient)
   
   Apartado 6: Integración numérica
