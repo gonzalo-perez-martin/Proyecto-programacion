@@ -21,8 +21,14 @@ def precalcular():
     # 1. Los 8 apartados (guardamos también lo que imprimen, para mostrarlo en main.py)
     texto = io.StringIO()
     with contextlib.redirect_stdout(texto):
-        resultados = {1: ph.apartado1(), 2: ph.apartado2(), 3: ph.apartado3(), 4: ph.apartado4(),
-                      5: ph.apartado5(), 6: ph.apartado6(), 7: ph.apartado7(), 8: ph.apartado8()}
+        resultados = {1: ph.balance_masas(),
+                      2: ph.calibracion_motor(),
+                      3: ph.temperatura_ambiente(),
+                      4: ph.regimen_transonico(),
+                      5: ph.acelerometro_virtual(),
+                      6: ph.altitud_apogeo(),
+                      7: ph.presion_dinamica_max_q(),
+                      8: ph.temperatura_estancamiento_punta()}
 
     # 2. Apartado 4 para cada valor del slider de Mach: 0.80, 0.81, ..., 2.50
     #    La curva M(t) es la misma para todos los Mach: se guarda UNA vez y en cada
@@ -31,7 +37,7 @@ def precalcular():
     tabla_mach = {}
     with contextlib.redirect_stdout(io.StringIO()):           # sin imprimir 171 veces
         for i in range(80, 251):
-            datos = ph.apartado4(i / 100)
+            datos = ph.regimen_transonico(i / 100)
             punto_tc = [c for c in datos["curvas"] if np.size(c[0]) == 1]   # bola en t_c (si existe)
             datos["curvas"] = [curva_M] + punto_tc
             tabla_mach[i / 100] = datos
