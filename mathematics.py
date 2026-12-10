@@ -446,6 +446,8 @@ def sp_simpson(f, a, b, n):
 
 # --- 7.1 Implementación propia ---
 
+from itertools import accumulate
+
 def my_trapecio_acumulado(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     """
     Calcula la integral acumulada ∫ y(x) dx desde x[0] hasta cada nodo x[i]
@@ -465,6 +467,14 @@ def my_trapecio_acumulado(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     altura_media = 0.5 * (y[:-1] + y[1:])       # Altura media (y[i] + y[i+1]) / 2 de cada trapecio (N-1 elementos)
     areas_acumuladas = np.cumsum(altura_media * dx)  # Suma acumulada progresiva de las áreas en O(N) (N-1 elementos)
     return np.concatenate(([0.0], areas_acumuladas)) # Añade el 0.0 inicial en x[0] para conservar los N elementos
+
+def my_trapecio_acumulado2(x, y):
+    """
+    Integral acumulada ∫ y(x) dx por la regla del trapecio,
+    Devuelve una lista del mismo tamaño que x: el valor i es la integral desde x[0] hasta x[i].
+    """
+    areas = map(lambda i: (y[i] + y[i + 1]) / 2 * (x[i + 1] - x[i]), range(len(x) - 1))
+    return list(accumulate(areas, initial=0.0))
 
 # --- 7.2 Implementación Scipy ---
 
