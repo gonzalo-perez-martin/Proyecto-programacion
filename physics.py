@@ -3,7 +3,7 @@ physics.py
 Modelos físicos y datos del cohete sonda AeroPy-I.
 
 Cada apartado calcula sus resultados con las implementaciones propias de mathematics.py.
-Las comparaciones con NumPy/SciPy y con cálculos a mano están en math_verify.py y physics_verify.py.
+Las comparaciones con NumPy/SciPy y con cálculos a mano están en verify_math.py y verify_physics.py
 
 Contenido:
     Apartado 1: Balance de masas (Sistema lineal)
