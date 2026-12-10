@@ -115,7 +115,7 @@ def _regimen(M):
 
 def _texto_cursor(numero, t, y, x_curva, y_curva, curvas, h_acumulada=None):
     """Texto del cartel del cursor según el apartado.
-    h_acumulada: altitud acumulada del apartado 6 calculada offline (precalculo.py)."""
+    h_acumulada: altitud acumulada del apartado 6 calculada offline (offline.py)."""
     if numero == 3:                                       # Temperatura ambiente T(t)
         h = PENDIENTE_H * t
         if h <= 11000:
@@ -292,7 +292,7 @@ def lanzar_dashboard(resultados, tabla_mach):
     Crea la ventana única del dashboard.
 
     Parámetros:
-        resultados: {1: datos_ap1, ..., 8: datos_ap8}, calculados OFFLINE en precalculo.py
+        resultados: {1: datos_ap1, ..., 8: datos_ap8}, calculados OFFLINE en offline.py
         tabla_mach: {mach: datos_ap4}, el apartado 4 ya resuelto para cada valor del Slider
                     (0.80, 0.81, ..., 2.50). Al mover el Slider solo se consulta: no se calcula nada.
 
