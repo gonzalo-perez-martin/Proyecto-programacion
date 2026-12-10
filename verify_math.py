@@ -9,7 +9,7 @@ Tolerancia de las pruebas: 1e-14. El épsilon de máquina es ε ≈ 2.2e-16, per
 con números del orden de 1 a 10 el redondeo ya produce errores de 1e-16 a 1e-15. Por eso se usa
 ~100·ε = 1e-14, que deja margen al redondeo y demuestra que el método es casi exacto.
 
-Ejecutar:  python validacion.py
+Ejecutar:  python verify_math.py
 """
 import numpy as np
 from mathematics import *
@@ -50,7 +50,7 @@ x_exacta = np.array([1.0, 2.0, 3.0])    # solución exacta: la referencia con la
 # .copy(): my_gauss modifica A y b por dentro; así cada método recibe el sistema original
 comprobar("Apartado 1", "my_gauss", my_gauss(A.copy(), b.copy()), x_exacta, tol=1e-14)
 # Jacobi y Gauss-Seidel son iterativos: se paran cuando el cambio entre iteraciones es menor que su
-# tolerancia (por defecto 1e-10), así que el error queda en ~1e-11. Para exigir 1e-14 se les pide 1e-14.
+# tolerancia (por defecto 1e-12), así que el error queda en ~1e-14 a 1e-13. Para exigir 1e-14 se les pide 1e-14.
 comprobar("Apartado 1", "my_jacobi", my_jacobi(A.copy(), b.copy(), tolerancia=1e-14), x_exacta, tol=1e-14)
 comprobar("Apartado 1", "my_gauss_seidel", my_gauss_seidel(A.copy(), b.copy(), tol=1e-14), x_exacta, tol=1e-14)
 
@@ -94,10 +94,10 @@ f = lambda x: x**2 - 4.0                            # función no lineal (dato)
 x_N = 3.0                                           # Punto inicial para Newton-Raphson (dato)
 x_B = (0.0, 3.0)                                    # Intervalo para Bisección (dato)
 x_exacta = 2.0                                      # raíz exacta positiva
-tol_metodo = 1e-15                                  # tolerancia que se le pide al método (por defecto es 1e-10)
+tol_metodo = 1e-15                                  # tolerancia que se le pide al método (por defecto es 1e-12)
 
-# La bisección se para cuando el intervalo es menor que su tolerancia: con la de por defecto (1e-10)
-# el error queda en ~1e-11. Para exigir 1e-14 hay que pedirle al método una tolerancia menor.
+# La bisección se para cuando el intervalo es menor que su tolerancia: con la de por defecto (1e-12)
+# el error queda en ~1e-13. Para exigir 1e-14 hay que pedirle al método una tolerancia menor.
 comprobar("Apartado 4", "my_bisection", my_bisection(f, x_B[0], x_B[1], tol=tol_metodo)[0], x_exacta, tol=1e-14)
 comprobar("Apartado 4", "my_newton_raphson", my_newton(f, x_N)[0], x_exacta, tol=1e-14)
 
