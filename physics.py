@@ -2,7 +2,7 @@
 physics.py
 Modelos físicos y datos del cohete sonda AeroPy-I.
 
-Cada apartado calcula sus resultados con las implementaciones propias de mathematics.py.
+Cada apartado calcula sus resultados con las implementaciones propias de mathematics.py. Salvo el uso de np.interp para la interpolación de tablas atmosféricas por estabilidad y usos específicos del apartado 3 (se explican allí).
 Las comparaciones con NumPy/SciPy y con cálculos a mano están en verify_math.py y verify_physics.py
 
 Contenido:
@@ -63,7 +63,7 @@ def balance_masas():
           f"Soporte 2 = {reacciones[1]:.2f} N y Soporte 3 = {reacciones[2]:.2f} N "
           f"(suma = {reacciones.sum():.2f} N, igual al peso total).")
 
-    etiquetas = ["Soporte 1", "Soporte 2", "Soporte 3"]     # nombres de las barras (apoyos)
+    etiquetas = ["Soporte 1", "Soporte 2", "Soporte 3"]     # nombres de los apoyos
 
     return {
         "titulo": "Apartado 1: Balance de masas",
@@ -112,7 +112,7 @@ def temperatura_ambiente():
     Se usa interpolación lineal a trozos porque es estable: no oscila entre nodos y,
     fuera de la tabla, mantiene el último valor (estratosfera isoterma).
     En la gráfica se añade el polinomio de Lagrange para ver el fenómeno de Runge;
-    la comparación numérica está en physics_verify.py."""
+    la comparación numérica está en verify_physics.py."""
     h_teorica = altitud_aprox(t_vuelo)                         # altitud [m]
     T_vuelo   = np_interpolacion(h_atm, T_atm, h_teorica)      # temperatura [K]
     t_fuera   = h_atm[-1] / 300.0                              # instante en que se sale de la tabla
@@ -212,7 +212,7 @@ def aceleracion_longitudinal(t, v):
 
 
 def acelerometro_virtual():
-    """Calcula a_long(t) con diferencias finitas centradas de 2º orden (my_derivada)."""
+    """Calcula a_long(t) con diferencias finitas de 2º orden (my_derivada)."""
     a_long = aceleracion_longitudinal(t_vuelo, v_vuelo)    # implementación propia
     a_max = np.max(a_long)
 
