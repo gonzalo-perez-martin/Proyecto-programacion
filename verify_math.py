@@ -1,5 +1,5 @@
 """
-validacion.py
+verify_math.py
 Validación matemática de los métodos numéricos de mathematics.py (AeroPy-I).
 
 Cada método propio (my_...) se prueba con un problema cuya solución exacta ya se conoce
