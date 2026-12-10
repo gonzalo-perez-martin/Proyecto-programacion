@@ -120,17 +120,14 @@ def Gauss(A,b):
 # ============================================================
 
 # --- 2.1 Implementación propia ---
-
 # Recta de mejor ajuste f = b1·v + b0 por mínimos cuadrados (sumas centradas):
-#   b1 = sum[(vi - vm)(fi - fm)] / sum[(vi - vm)**2]
-#   b0 = fm - b1·vm
-# vi: cada voltaje, fi: cada fuerza, vm: voltaje medio, fm: fuerza media.
-# b1 [kN/V]: variación de la fuerza respecto al voltaje (sensibilidad del sensor).
-# b0 [kN]:   fuerza estimada cuando el voltaje es 0 (offset del sensor).
+# b1 = sum[(vi - vm)(fi - fm)] / sum[(vi - vm)**2]
+# b0 = fm - b1·vm
+# vi: valores de la variable independiente, fi: valores de la variable dependiente,
+# vm: media de v, fm: media de f.
 
 def my_regresion(v, f):
-    """Recta de mínimos cuadrados f = b1·v + b0 con sumas centradas.
-    Devuelve (b1, b0): pendiente y término independiente."""
+    """Recta de mínimos cuadrados f = b1·v + b0 con sumas centradas. Devuelve (b1, b0): pendiente y término independiente."""
     v = np.array(v, dtype=float)
     f = np.array(f, dtype=float)
 
@@ -139,15 +136,22 @@ def my_regresion(v, f):
     if len(v) < 2:
         raise ValueError("Se necesitan al menos dos puntos")
 
-    vm = v.mean()                              # voltaje medio
-    fm = f.mean()                              # fuerza media
+    vm = v.mean()                                                   # media de v
+    fm = f.mean()                                                   # media de f
+    den_b1 = ((v - vm) ** 2).sum()                                  # denominador de la pendiente
 
-    den_b1 = ((v - vm) ** 2).sum()             # sum((vi - vm)**2)
     if abs(den_b1) < 1e-12:
         raise ValueError("Los valores de v deben ser distintos")
 
-    b1 = ((v - vm) * (f - fm)).sum() / den_b1  # pendiente
-    b0 = fm - b1 * vm                          # término independiente
+    b1 = ((v - vm) * (f - fm)).sum() / den_b1                       # pendiente
+    b0 = fm - b1 * vm                                               # término independiente
+    return b1, b0
+
+### --- 2.2 Implementación con NumPy ---
+
+def np_regresion(x, y):
+    """Recta de mínimos cuadrados con np.polyfit. Devuelve (b1, b0)."""
+    b1, b0 = np.polyfit(x, y, 1)                                    # 1 = grado del polinomio (recta)
     return b1, b0
 
 
