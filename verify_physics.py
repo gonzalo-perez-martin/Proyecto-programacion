@@ -2,11 +2,11 @@
 verify_physics.py
 Validación FÍSICA de los resultados del cohete AeroPy-I obtenidos en physics.py.
 
-La comparación de métodos propios con NumPy/SciPy está en math_verify.py.
+La comparación de métodos propios está disponible en verify_math.py.
 Aquí, para cada apartado, se muestra el resultado de physics.py y se justifica en los
 comentarios por qué ese resultado es correcto y tiene sentido físico real.
 
-Ejecutar:  python physics_verify.py
+Ejecutar:  python verify_physics.py
 """
 import io
 import contextlib
