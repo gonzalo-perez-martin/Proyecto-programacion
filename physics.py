@@ -261,7 +261,7 @@ def presion_dinamica_max_q():
     """
     Calcula la presión dinámica q(t) = ½·γ·P·M² con la altitud integrada h_real(t) = ∫ v dt
     y la compara con el modelo lineal h(t) = 300·t del Apartado 3.
-    Localizamos el Max-Q imponiendo dq/dt = 0 en el ascenso (my_derivada + my_bisection).
+    El Max-Q es el mayor valor de q entre los 1200 instantes del vuelo (np.argmax).
     """
     # 1. Trayectoria integrada (h_real) y modelo lineal (h_lineal)
     h_real   = np.array(my_trapecio_acumulado(t_vuelo, v_vuelo))      # implementación propia
