@@ -276,12 +276,12 @@ def presion_dinamica_max_q():
     T_lin  = np_interpolacion(h_atm, T_atm, h_lineal)
     q_lin  = 0.5 * GAMMA * P_lin * (v_vuelo / np.sqrt(GAMMA * R * T_lin)) ** 2
 
-    # 3. Max-Q: raíz de dq/dt = 0 en [5, 25] s
-    dq_dt = np.array(my_derivada(t_vuelo, q_real))                                   # implementación propia
-    t_max_q, _, _ = my_bisection(lambda t: float(np_interpolacion(t_vuelo, dq_dt, t)), 5.0, 25.0)
-    q_max   = float(np_interpolacion(t_vuelo, q_real, t_max_q))
-    h_max_q = float(np_interpolacion(t_vuelo, h_real, t_max_q))
-
+     # 3. Max-Q: el mayor valor de q entre los 1200 instantes del vuelo
+    i_max_q = np.argmax(q_real)                 # posición del máximo de q
+    t_max_q = float(t_vuelo[i_max_q])           # instante del Max-Q [s]
+    q_max   = float(q_real[i_max_q])            # valor del Max-Q [Pa]
+    h_max_q = float(h_real[i_max_q])            # altitud en ese instante [m]
+    
     print(f"Apartado 7: Con la altitud integrada, el pico Max-Q es de "
           f"{q_max/1e3:.2f} kPa en t = {t_max_q:.3f} s (h = {h_max_q/1e3:.2f} km), "
           f"frente a {np.max(q_lin)/1e3:.2f} kPa con el modelo lineal h = 300·t.")
