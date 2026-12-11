@@ -13,7 +13,7 @@ Contenido:
     Apartado 5: Acelerómetro virtual (Derivación numérica)
     Apartado 6: Altitud apogeo (Integración numérica)
 OPCIONALES:
-    Apartado 7: Presión dinamica y Max-Q (Interpolación 1D, Derivación numérica y búsqueda de raíces)
+    Apartado 7: Presión dinamica y Max-Q (Interpolación 1D, Integracion, argmax)
     Apartado 8: Calentamiento aerodinámico de la punta (temperatura de estancamiento)
 
 """
