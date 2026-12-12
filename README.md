@@ -3,9 +3,9 @@
 ## Integrantes del grupo:
 
 - Nicolás Rosillo Carbajal
-- Matias Rojas Leaños
-- Matias Rodriguez Ramirez
-- Ivan Roldán Beltrán
+- Matías Rojas Leaños
+- Matías Rodríguez Ramírez
+- Iván Roldán Beltrán
 - Gonzalo Pérez Martín
 
 ## Cómo ejecutarlo
