@@ -42,7 +42,7 @@ from scipy.linalg import lu_factor, lu_solve
 # --- 1.1 Implementación propia ---
 
 def my_gauss(A: np.ndarray, b: np.ndarray):
-    A = np.array(A, dtype=float, copy=True)
+    A = np.array(A, dtype=float, copy=True)                           # Hacemos una copia para no editar la matriz y el vector original
     b = np.array(b, dtype=float, copy=True)
     n = len(b)                                                        # n es el número de incógnitas
 
