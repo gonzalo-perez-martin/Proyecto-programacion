@@ -147,13 +147,6 @@ def my_regresion(v, f):
     b0 = fm - b1 * vm                                               # término independiente
     return b1, b0
 
-### --- 2.2 Implementación con NumPy ---
-
-def np_regresion(x, y):
-    """Recta de mínimos cuadrados con np.polyfit. Devuelve (b1, b0)."""
-    b1, b0 = np.polyfit(x, y, 1)                                    # 1 = grado del polinomio (recta)
-    return b1, b0
-
 
 # --- 2.2 Implementación con NumPy ---
 
