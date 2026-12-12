@@ -270,11 +270,11 @@ def presion_dinamica_max_q():
     # 2. Presión dinámica con altitud integrada y con modelo lineal
     P_real = np_interpolacion(h_atm, P_atm, h_real)
     T_real = np_interpolacion(h_atm, T_atm, h_real)
-    q_din_real = 0.5 * GAMMA * P_real * (v_vuelo / np.sqrt(GAMMA * R * T_real)) ** 2
+    q_real = 0.5 * GAMMA * P_real * (v_vuelo / np.sqrt(GAMMA * R * T_real)) ** 2
 
     P_lin  = np_interpolacion(h_atm, P_atm, h_lineal)
     T_lin  = np_interpolacion(h_atm, T_atm, h_lineal)
-    q_din_lin  = 0.5 * GAMMA * P_lin * (v_vuelo / np.sqrt(GAMMA * R * T_lin)) ** 2
+    q_lin  = 0.5 * GAMMA * P_lin * (v_vuelo / np.sqrt(GAMMA * R * T_lin)) ** 2
 
      # 3. Max-Q: Buscamos el instante con mayor valor de q entre los 1200 instantes del vuelo
     i_max_q = np.argmax(q_real)                 # posición del máximo de q
