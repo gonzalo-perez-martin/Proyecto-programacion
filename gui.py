@@ -129,10 +129,7 @@ def _texto_cursor(numero, t, y, x_curva, y_curva, curvas, h_acumulada=None):
     if numero == 4:                                       # Número de Mach M(t)
         return f"t = {t:5.1f} s\nM = {y:5.3f}\n{_regimen(y)}"
     if numero == 6:                                       # Velocidad v(t) y altitud acumulada
-        if h_acumulada is not None:                        # precalculada: solo se interpola
-            h = float(np.interp(t, x_curva, h_acumulada))
-        else:
-            h = _integral_hasta(x_curva, y_curva, t)
+        h = float(np.interp(t, x_curva, h_acumulada))     # altitud precalculada en offline.py
         return f"t = {t:5.1f} s\nv = {y:6.1f} m/s\nh = {h:8.1f} m"
     if numero == 7:                                       # Presión dinámica q(t)
         texto = f"t = {t:5.1f} s\nq = {y:6.2f} kPa\n{100 * y / np.max(y_curva):5.1f} % de Max-Q"
@@ -145,13 +142,6 @@ def _texto_cursor(numero, t, y, x_curva, y_curva, curvas, h_acumulada=None):
         return (f"t = {t:5.1f} s\nPunta = {y:6.1f} °C\nAire  = {T_aire:6.1f} °C\n"
                 f"ΔT    = {y - T_aire:6.1f} °C")
     return f"x = {t:.2f}\ny = {y:.3f}"
-
-
-def _integral_hasta(x, y, x_fin):
-    """Integral de y(x) desde el inicio hasta x_fin por la regla del trapecio
-    (acumulada en los nodos e interpolada linealmente en x_fin)."""
-    acumulada = np.concatenate(([0.0], np.cumsum((y[1:] + y[:-1]) / 2 * np.diff(x))))
-    return float(np.interp(x_fin, x, acumulada))
 
 
 def _dibujar_cursor(ax, numero, curvas, t_cursor, h_acumulada=None):
